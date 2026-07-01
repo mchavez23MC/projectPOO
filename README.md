@@ -32,7 +32,7 @@ Estructura de archivo json para la persistencia de datos:
             "Vaca": {
                 "nombre": "Vaca",
                 "producto": "Leche",
-                "alimentado": False,
+                "alimentado": false,
                 "Cultivo": "Trigo" 
             }
       }
