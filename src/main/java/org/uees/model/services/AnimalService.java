@@ -7,5 +7,4 @@ import java.util.List;
 public interface AnimalService {
     void alimentarAnimal();
     List<Producto> recolectarProducto();
-    void functionPend();
 }
