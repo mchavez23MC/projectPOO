@@ -5,6 +5,9 @@ public class Parcela {
     private int precio;
     private Cultivo cultivo;
 
+    public Parcela() {
+    }
+
     public Parcela(String id, int precio, Cultivo cultivo) {
         this.id = id;
         this.precio = precio;

@@ -6,6 +6,9 @@ public class Animal {
     private boolean alimentado;
     private Cultivo cultivo;
 
+    public Animal() {
+    }
+
     public Animal(String nombre, Producto producto, boolean alimentado, Cultivo cultivo) {
         this.nombre = nombre;
         this.producto = producto;

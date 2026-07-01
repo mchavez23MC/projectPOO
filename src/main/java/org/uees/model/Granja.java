@@ -4,9 +4,12 @@ import java.util.Map;
 
 public class Granja {
     private String nombre;
+    private Jugador jugador;
     private Map<String, Parcela> parcelas;
     private Map<String, Animal> animales;
-    private Jugador jugador;
+
+    public Granja() {
+    }
 
     public Granja(String nombre, Map<String, Parcela> parcelas, Map<String, Animal> animales, Jugador jugador) {
         this.nombre = nombre;
@@ -45,5 +48,15 @@ public class Granja {
 
     public void setJugador(Jugador jugador) {
         this.jugador = jugador;
+    }
+
+    @Override
+    public String toString() {
+        return "Granja{" +
+                "nombre='" + nombre + '\'' +
+                ", parcelas=" + parcelas +
+                ", animales=" + animales +
+                ", jugador=" + jugador +
+                '}';
     }
 }

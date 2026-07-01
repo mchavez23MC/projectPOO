@@ -4,6 +4,8 @@ public class Jugador {
     private String nombre;
     private int monedas;
 
+    public Jugador() {
+    }
 
     public Jugador(String nombre, int monedas) {
         this.nombre = nombre;

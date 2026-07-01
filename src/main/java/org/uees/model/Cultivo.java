@@ -5,6 +5,9 @@ public class Cultivo {
     private int diasCosecha;
     private int diasTranscurridos;
 
+    public Cultivo() {
+    }
+
     public Cultivo(String nombre, int diasCosecha, int diasTranscurridos) {
         this.nombre = nombre;
         this.diasCosecha = diasCosecha;
