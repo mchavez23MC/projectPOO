@@ -1,14 +1,14 @@
 package org.uees.model;
 
-import java.util.List;
+import java.util.Map;
 
 public class Granja {
     private String nombre;
-    private List<Parcela> parcelas;
-    private List<Animal> animales;
+    private Map<String, Parcela> parcelas;
+    private Map<String, Animal> animales;
     private Jugador jugador;
 
-    public Granja(String nombre, List<Parcela> parcelas, List<Animal> animales, Jugador jugador) {
+    public Granja(String nombre, Map<String, Parcela> parcelas, Map<String, Animal> animales, Jugador jugador) {
         this.nombre = nombre;
         this.parcelas = parcelas;
         this.animales = animales;
@@ -23,20 +23,20 @@ public class Granja {
         this.nombre = nombre;
     }
 
-    public List<Parcela> getParcelas() {
+    public Map<String, Parcela> getParcelas() {
         return parcelas;
     }
 
-    public void setParcela(Parcela parcela) {
-        this.parcelas.add(parcela);
+    public void setParcelas(Map<String, Parcela> parcelas) {
+        this.parcelas = parcelas;
     }
 
-    public List<Animal> getAnimales() {
+    public Map<String, Animal> getAnimales() {
         return animales;
     }
 
-    public void setAnimale(Animal animal) {
-        this.animales.add(animal);
+    public void setAnimales(Map<String, Animal> animales) {
+        this.animales = animales;
     }
 
     public Jugador getJugador() {
