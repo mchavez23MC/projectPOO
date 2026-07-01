@@ -29,7 +29,7 @@ Estructura de archivo json para la persistencia de datos:
             }
       },
       "animales": {
-            "Vaca": {
+            "Animal1": {
                 "nombre": "Vaca",
                 "producto": "Leche",
                 "alimentado": false,
