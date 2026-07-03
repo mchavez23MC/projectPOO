@@ -8,10 +8,10 @@ public class Parcela {
     public Parcela() {
     }
 
-    public Parcela(String id, int precio, Cultivo cultivo) {
+    public Parcela(String id, int precio) {
         this.id = id;
         this.precio = precio;
-        this.cultivo = cultivo;
+        this.cultivo = null;
     }
 
     public String getId() {
