@@ -4,7 +4,7 @@ public class Animal {
     private String nombre;
     private Producto producto;
     private boolean alimentado;
-    private Cultivo cultivo;
+
 
     public Animal() {
     }
@@ -13,7 +13,7 @@ public class Animal {
         this.nombre = nombre;
         this.producto = producto;
         this.alimentado = alimentado;
-        this.cultivo = cultivo;
+
     }
 
     public String getNombre() {
@@ -38,13 +38,5 @@ public class Animal {
 
     public void setAlimentado(boolean alimentado) {
         this.alimentado = alimentado;
-    }
-
-    public Cultivo getCultivo() {
-        return cultivo;
-    }
-
-    public void setCultivo(Cultivo cultivo) {
-        this.cultivo = cultivo;
     }
 }
