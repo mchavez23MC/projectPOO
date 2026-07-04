@@ -1,4 +1,4 @@
-package org.uees.model.services;
+package org.uees.service;
 
 import org.uees.model.Jugador;
 

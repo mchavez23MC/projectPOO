@@ -1,7 +1,8 @@
-package org.uees.repository.config;
+package org.uees.repository.adapter;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+
 import org.uees.model.Granja;
 
 import java.io.IOException;
@@ -9,11 +10,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class JsonConfig{
+public class JsonRepo {
     private final Gson gson;
     private final Path path;
 
-    public JsonConfig(String path) {
+    public JsonRepo(String path) {
         this.gson = new GsonBuilder()
                 .setPrettyPrinting()
                 .create();

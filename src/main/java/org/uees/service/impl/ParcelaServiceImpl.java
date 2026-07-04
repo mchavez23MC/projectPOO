@@ -1,8 +1,8 @@
-package org.uees.service;
+package org.uees.service.impl;
 
 import org.uees.model.Cultivo;
 import org.uees.model.Parcela;
-import org.uees.model.services.ParcelaService;
+import org.uees.service.ParcelaService;
 
 public class ParcelaServiceImpl implements ParcelaService {
 

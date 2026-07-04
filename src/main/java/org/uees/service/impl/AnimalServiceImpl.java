@@ -1,8 +1,8 @@
-package org.uees.service;
+package org.uees.service.impl;
 
 import org.uees.model.Animal;
 import org.uees.model.Producto;
-import org.uees.model.services.AnimalService;
+import org.uees.service.AnimalService;
 
 import java.util.List;
 
