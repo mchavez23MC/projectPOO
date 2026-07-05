@@ -1,7 +1,8 @@
-package org.uees.service;
+package org.uees.service.impl;
 
 import org.uees.model.Animal;
 import org.uees.model.Granja;
+import org.uees.service.GranjaService;
 
 import java.util.List;
 

@@ -12,6 +12,7 @@ public class Producto {
         this.precioVenta = precioVenta;
     }
 
+
     public String getNombre() {
         return nombre;
     }
