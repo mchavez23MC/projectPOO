@@ -7,6 +7,7 @@ import org.uees.service.AnimalService;
 import java.util.List;
 
 public class AnimalServiceImpl implements AnimalService {
+
     @Override
     public void alimentarAnimal(Animal animal) {
         animal.setAlimentado(true);
@@ -16,8 +17,10 @@ public class AnimalServiceImpl implements AnimalService {
     public Producto recolectarProducto(Animal animal) {
         if(animal.isAlimentado()){
             Producto producto= animal.getProducto();
-            animal.setProducto(null);
-            return producto;
+            if(producto != null){
+                animal.setProducto(null);
+                return producto;
+            }
         }
         return null;
     }

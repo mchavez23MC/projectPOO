@@ -1,8 +1,9 @@
-package org.uees.impl;
+package org.uees.service.impl;
 
 import org.uees.model.Jugador;
-public class JugadorServiceImpl implements JugadorService {
+import org.uees.service.JugadorService;
 
+public class JugadorServiceImpl implements JugadorService {
 
     @Override
     public int obtenerMonedas(Jugador jugador) {
@@ -16,6 +17,7 @@ public class JugadorServiceImpl implements JugadorService {
     }
 
 }
+
 
 
 
