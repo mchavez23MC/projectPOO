@@ -1,8 +1,6 @@
-package org.uees.service;
+package org.uees.impl;
 
 import org.uees.model.Jugador;
-import org.uees.model.services.JugadorService;
-
 public class JugadorServiceImpl implements JugadorService {
 
 
