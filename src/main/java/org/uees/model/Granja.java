@@ -1,5 +1,7 @@
 package org.uees.model;
 
+import org.uees.tiempo.Tiempo;
+
 import java.util.Map;
 
 public class Granja {
@@ -7,15 +9,34 @@ public class Granja {
     private Jugador jugador;
     private Map<String, Parcela> parcelas;
     private Map<String, Animal> animales;
+    private Tiempo tiempo;
 
     public Granja() {
     }
 
-    public Granja(String nombre, Map<String, Parcela> parcelas, Map<String, Animal> animales, Jugador jugador) {
+
+    public Granja(String nombre, Jugador jugador, Map<String, Parcela> parcelas, Map<String, Animal> animales, Tiempo tiempo) {
         this.nombre = nombre;
+        this.jugador = jugador;
         this.parcelas = parcelas;
         this.animales = animales;
-        this.jugador = jugador;
+        this.tiempo = tiempo;
+    }
+
+    public void agregarAnimal(Animal animal){
+        animales.put(animal.getNombre(), animal);
+    }
+
+    public void agregarParcela(Parcela parcela){
+        parcelas.put(parcela.getId(), parcela);
+    }
+
+    public Tiempo getTiempo() {
+        return tiempo;
+    }
+
+    public void setTiempo(Tiempo tiempo) {
+        this.tiempo = tiempo;
     }
 
     public String getNombre() {
