@@ -16,9 +16,11 @@ public class JugadorServiceImpl implements JugadorService {
         jugador.setMonedas(cantidadNueva);
     }
 
+    @Override
+    public void darMonedas(int monedas, Jugador jugador) {
+        int cantidadNueva = jugador.getMonedas() + monedas;
+        jugador.setMonedas(cantidadNueva);
+    }
+
 }
-
-
-
-
 

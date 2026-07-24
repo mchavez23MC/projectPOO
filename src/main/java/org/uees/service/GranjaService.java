@@ -14,4 +14,5 @@ public interface GranjaService {
     void consultarEstado(Granja granja);
     void agregarParcela(Granja granja, Parcela parcela);
     void avanzarTiempo(Granja granja, int dias);
+    List<Parcela> obtenerParcelas (Granja granja);
 }

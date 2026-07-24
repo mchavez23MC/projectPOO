@@ -2,7 +2,7 @@ package org.uees.service.impl;
 import org.uees.model.Cultivo;
 import org.uees.service.CultivoServices;
 
-public abstract class CultivoServiceImpl implements CultivoServices {
+public class CultivoServiceImpl implements CultivoServices {
     @Override
     public void avanzarDia(Cultivo cultivo, int dias) {
         int diasTranscurridos = cultivo.getDiasTranscurridos() + dias;
@@ -12,6 +12,9 @@ public abstract class CultivoServiceImpl implements CultivoServices {
 
     @Override
     public boolean checkCosechar(Cultivo cultivo) {
-        return false;
+        if (cultivo.getDiasTranscurridos() >=  cultivo.getDiasCosecha()){
+            return true;
+            }
+            return false;
     }
 }

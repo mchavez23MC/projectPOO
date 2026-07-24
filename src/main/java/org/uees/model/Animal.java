@@ -9,11 +9,10 @@ public class Animal {
     public Animal() {
     }
 
-    public Animal(String nombre, Producto producto, boolean alimentado, Cultivo cultivo) {
+    public Animal(String nombre, Producto producto, boolean alimentado) {
         this.nombre = nombre;
         this.producto = producto;
         this.alimentado = alimentado;
-
     }
 
     public String getNombre() {
