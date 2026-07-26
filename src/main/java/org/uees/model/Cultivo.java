@@ -4,14 +4,16 @@ public class Cultivo {
     private String nombre;
     private int diasCosecha;
     private int diasTranscurridos;
+    private int precio;
 
     public Cultivo() {
     }
 
-    public Cultivo(String nombre, int diasCosecha, int diasTranscurridos) {
+    public Cultivo(String nombre, int diasCosecha, int diasTranscurridos, int precio) {
         this.nombre = nombre;
         this.diasCosecha = diasCosecha;
         this.diasTranscurridos = diasTranscurridos;
+        this.precio = precio;
     }
 
     public String getNombre() {
@@ -36,5 +38,13 @@ public class Cultivo {
 
     public void setDiasTranscurridos(int diasTranscurridos) {
         this.diasTranscurridos = diasTranscurridos;
+    }
+
+    public int getPrecio() {
+        return precio;
+    }
+
+    public void setPrecio(int precio) {
+        this.precio = precio;
     }
 }
