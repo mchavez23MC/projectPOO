@@ -287,7 +287,7 @@ public final class MainView extends StackPane {
             boton.getStyleClass().add("choice-btn");
             boton.setMaxWidth(Double.MAX_VALUE);
             if (opcion.sprite() != null) {
-                boton.setGraphic(Sprites.vista(opcion.sprite(), 34));
+                boton.setGraphic(Sprites.vista(opcion.sprite(), 44));
                 boton.setGraphicTextGap(12);
             }
             boton.setOnAction(e -> {

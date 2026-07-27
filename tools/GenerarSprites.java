@@ -117,43 +117,63 @@ public class GenerarSprites {
         "................",
     };
 
+    // Los animales van en 24x24 y no en 16x16: a 16 no caben la cabeza,
+    // el cuerpo y las cuatro patas sin que se fundan en una mancha.
+    // Se exportan a escala 4 para que midan lo mismo que el resto (96 px).
+
     static final String[] GALLINA = {
-        "................",
-        "................",
-        "......rr........",
-        ".....rrrr.......",
-        "....wwwwww......",
-        "...wwkwwwwoo....",
-        "...wwwwwwwoo....",
-        "..wwwwwwwww.....",
-        "..wwwwwwwwWw....",
-        "..wwwwwwwWWww...",
-        "..wwwwwwwwWw....",
-        "...wwwwwwww.....",
-        "....wwwwww......",
-        ".....o..o.......",
-        ".....o..o.......",
-        "................",
+        "........................",
+        "........................",
+        ".............rr.........",
+        "............rrrr........",
+        "...........rrrrrr.......",
+        "..........wwwwwwww......",
+        "..w.......wwwwwwwww.....",
+        ".www.....wwwwwwwwwww....",
+        "..wwww...wwwkwwwwwwwoo..",
+        "...wwwwwwwwwwwwwwwwwoo..",
+        "....wwwwwwwwwwwwwwwww...",
+        "...wwwwwwwwwwwwwwwwww...",
+        "..wwwwwwwwWWWwwwwwwww...",
+        "..wwwwwwwWWWWWwwwwwww...",
+        "..wwwwwwwwWWWwwwwwwww...",
+        "...wwwwwwwwwwwwwwwww....",
+        "....wwwwwwwwwwwwwww.....",
+        ".....wwwwwwwwwwwww......",
+        "........oo....oo........",
+        "........oo....oo........",
+        ".......ooo....ooo.......",
+        "........................",
+        "........................",
+        "........................",
     };
 
     // Vaca de perfil: cola a la izquierda, cabeza y hocico a la derecha.
     static final String[] VACA = {
-        "................",
-        "................",
-        "..n.............",
-        "..nn...nnnn.....",
-        "..nn..nnnnn.....",
-        ".wwwwwnnnnwwWW..",
-        ".wwwwwwwwwwwwww.",
-        ".wnnwwwwwwwwkww.",
-        ".wnnwwwwwwwwppw.",
-        ".wwwwwwwwwwwppw.",
-        ".wwwwwwwwwwwww..",
-        "..wwwwwwwwwww...",
-        "..n..n....n.n...",
-        "..n..n....n.n...",
-        "................",
-        "................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "................WW...WW.",
+        "................wwwwwwww",
+        "..n.............wwwwwwww",
+        "..nn...........wwwwkwwww",
+        "..nn....nnnnn..wwwwwwwww",
+        "..wwwwwwnnnnnwwwwwwwpppp",
+        ".wwwwwwwwnnnwwwwwwwwpppp",
+        ".wwnnnnwwwwwwwwwwwwwwppp",
+        ".wwnnnnwwwwwwwwwwwwwwww.",
+        ".wwwwwwwwwnnnnwwwwwwww..",
+        ".wwwwwwwwwnnnnwwwwwww...",
+        "..wwwwwwwwwwwwwwwwww....",
+        "..nn..nn......nn..nn....",
+        "..nn..nn......nn..nn....",
+        "..nn..nn......nn..nn....",
+        "..kk..kk......kk..kk....",
+        "........................",
+        "........................",
+        "........................",
     };
 
     // Granero de fondo: tejado oscuro, cuerpo rojo, porton y ventanuco.
@@ -241,8 +261,8 @@ public class GenerarSprites {
         guardarSprite("trigo", TRIGO, 6);
         guardarSprite("maiz", MAIZ, 6);
         guardarSprite("brote", BROTE, 6);
-        guardarSprite("gallina", GALLINA, 6);
-        guardarSprite("vaca", VACA, 6);
+        guardarSprite("gallina", GALLINA, 4);
+        guardarSprite("vaca", VACA, 4);
         guardarSprite("moneda", MONEDA, 3);
         guardarSprite("parcela", PARCELA, 6);
         guardarSprite("granero", GRANERO, 7);
