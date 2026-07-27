@@ -150,6 +150,7 @@
 /* ---- Parcelas ---- */
 
 .plot {
+    -fx-cursor: hand;
     -fx-min-width: 92;
     -fx-min-height: 92;
     -fx-max-width: 92;
@@ -193,10 +194,21 @@
 
 .animal {
     -fx-padding: 4;
+    -fx-cursor: hand;
 }
 
+/* Si el sistema no tiene el emoji a color, cae a un glifo monocromo:
+   el relleno claro lo mantiene visible sobre la tarjeta oscura. */
 .animal-icon {
     -fx-font-size: 40px;
+    -fx-text-fill: #F3E2C0;
+}
+
+/* Nombre del animal: va sobre la tarjeta oscura, por eso en claro. */
+.animal-name {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F7EFDC;
 }
 
 .animal .state-label {

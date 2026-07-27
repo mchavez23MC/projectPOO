@@ -29,7 +29,7 @@ public class AnimalWidget extends VBox {
         iconoLabel.getStyleClass().add("animal-icon");
 
         nombreLabel = new Label();
-        nombreLabel.getStyleClass().add("plot-num");
+        nombreLabel.getStyleClass().add("animal-name");
 
         estadoLabel = new Label("Hambrienta");
         estadoLabel.getStyleClass().add("state-label");

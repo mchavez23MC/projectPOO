@@ -47,7 +47,6 @@ public class MainView extends StackPane {
     // Area central
     private VBox choicesBox;
     private VBox vistaBox;
-    private StackPane centro;
 
     // Efectos
     private Region nightOverlay;
@@ -124,8 +123,13 @@ public class MainView extends StackPane {
         return hud;
     }
 
-    /** Zona central: aqui viven las opciones del menu o la tarjeta de estado. */
-    private StackPane construirCentro() {
+    /**
+     * Zona central: la tarjeta de estado arriba y el menu de opciones debajo.
+     *
+     * <p>Van apilados en vertical, no superpuestos: si compartieran un
+     * {@code StackPane} los botones taparian el contenido de la tarjeta.</p>
+     */
+    private VBox construirCentro() {
         choicesBox = new VBox(10);
         choicesBox.setAlignment(Pos.CENTER);
         choicesBox.setMaxWidth(420);
@@ -135,8 +139,10 @@ public class MainView extends StackPane {
         vistaBox.getStyleClass().add("view-card");
         vistaBox.setMaxWidth(640);
         vistaBox.setVisible(false);
+        vistaBox.setManaged(false);   // sin tarjeta, no ocupa espacio
 
-        centro = new StackPane(vistaBox, choicesBox);
+        VBox centro = new VBox(14, vistaBox, choicesBox);
+        centro.setAlignment(Pos.CENTER);
         centro.setPadding(new Insets(8, 20, 8, 20));
         return centro;
     }
@@ -255,11 +261,13 @@ public class MainView extends StackPane {
     public void mostrarVistaCentral(List<Node> contenido) {
         vistaBox.getChildren().setAll(contenido);
         vistaBox.setVisible(true);
+        vistaBox.setManaged(true);
     }
 
     /** Oculta la tarjeta central y deja solo el menu de opciones. */
     public void ocultarVistaCentral() {
         vistaBox.setVisible(false);
+        vistaBox.setManaged(false);
         vistaBox.getChildren().clear();
     }
 
