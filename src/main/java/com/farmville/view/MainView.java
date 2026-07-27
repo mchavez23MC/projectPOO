@@ -12,6 +12,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -76,7 +77,11 @@ public final class MainView extends StackPane {
         getChildren().setAll(construirFondo(), contenido, nightOverlay);
     }
 
-    /** Escenario de fondo dibujado con CSS: sol y colinas sobre el cielo. */
+    /**
+     * Escenario de fondo: cielo, sol, nubes, colinas y las construcciones
+     * de la granja. Se pinta de lejos a cerca para que las capas se
+     * superpongan en el orden correcto.
+     */
     private StackPane construirFondo() {
         Region sol = new Region();
         sol.getStyleClass().add("sun");
@@ -86,17 +91,68 @@ public final class MainView extends StackPane {
 
         Region colinaLejos = new Region();
         colinaLejos.getStyleClass().add("hill-far");
-        colinaLejos.setMaxHeight(300);
+        colinaLejos.setMaxHeight(345);
         StackPane.setAlignment(colinaLejos, Pos.BOTTOM_CENTER);
 
         Region colinaCerca = new Region();
         colinaCerca.getStyleClass().add("hill-near");
-        colinaCerca.setMaxHeight(210);
+        colinaCerca.setMaxHeight(258);
         StackPane.setAlignment(colinaCerca, Pos.BOTTOM_CENTER);
 
-        StackPane fondo = new StackPane(sol, colinaLejos, colinaCerca);
+        StackPane fondo = new StackPane(
+                sol,
+                nube(118, 40, 96, 74),
+                nube(84, 30, 300, 132),
+                nube(140, 46, 660, 58),
+                colinaLejos,
+                arbolLejano(58, 26, 252),
+                arbolLejano(44, 98, 268),
+                colinaCerca,
+                granero(),
+                arbolDerecha(86, 40, 176),
+                arbolDerecha(66, 122, 166));
         fondo.setMouseTransparent(true);
         return fondo;
+    }
+
+    /** Nube redondeada anclada a una posicion del cielo. */
+    private Region nube(double ancho, double alto, double x, double y) {
+        Region n = new Region();
+        n.getStyleClass().add("cloud");
+        n.setMaxSize(ancho, alto);
+        n.setMinSize(ancho, alto);
+        StackPane.setAlignment(n, Pos.TOP_LEFT);
+        StackPane.setMargin(n, new Insets(y, 0, 0, x));
+        return n;
+    }
+
+    /** Arbol sobre la colina lejana: mas pequeno y desvaido por la distancia. */
+    private ImageView arbolLejano(double lado, double x, double abajo) {
+        ImageView a = Sprites.vista("arbol", lado);
+        a.setOpacity(0.55);
+        StackPane.setAlignment(a, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(a, new Insets(0, 0, abajo, x));
+        return a;
+    }
+
+    /**
+     * Arbol de la mitad derecha, anclado al borde derecho.
+     *
+     * <p>Se ancla por la derecha y no por la izquierda para que siga en
+     * pantalla cuando la ventana se encoge hasta su ancho minimo.</p>
+     */
+    private ImageView arbolDerecha(double lado, double x, double abajo) {
+        ImageView a = Sprites.vista("arbol", lado);
+        StackPane.setAlignment(a, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(a, new Insets(0, x, abajo, 0));
+        return a;
+    }
+
+    private ImageView granero() {
+        ImageView g = Sprites.vista("granero", 104);
+        StackPane.setAlignment(g, Pos.BOTTOM_LEFT);
+        StackPane.setMargin(g, new Insets(0, 0, 168, 74));
+        return g;
     }
 
     private HBox construirHud() {

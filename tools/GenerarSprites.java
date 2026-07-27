@@ -49,6 +49,15 @@ public class GenerarSprites {
         // tierra
         P.put('t', 0xFF8B5E3C);
         P.put('T', 0xFF6B452B);
+        // granero
+        P.put('R', 0xFFB5563F);
+        P.put('D', 0xFF8A3F2E);
+        P.put('M', 0xFF4A3428);
+        P.put('B', 0xFF6B4226);
+        // arbol
+        P.put('e', 0xFF3F6B2B);
+        P.put('E', 0xFF57883A);
+        P.put('u', 0xFF6E4A2A);
     }
 
     static final String[] TRIGO = {
@@ -147,6 +156,46 @@ public class GenerarSprites {
         "................",
     };
 
+    // Granero de fondo: tejado oscuro, cuerpo rojo, porton y ventanuco.
+    static final String[] GRANERO = {
+        "......MMMMMMMM......",
+        ".....MMMMMMMMMM.....",
+        "....MMMMMMMMMMMM....",
+        "...MMMMMMMMMMMMMM...",
+        "..MMMMMMMMMMMMMMMM..",
+        "..RRRRRRRRRRRRRRRR..",
+        "..RRRRRRwwwwRRRRRR..",
+        "..RRRRRRwwwwRRRRRR..",
+        "..RRRRRRRRRRRRRRRR..",
+        "..RRRRRBBBBBBRRRRR..",
+        "..RRRRRBwwwwBRRRRR..",
+        "..RRRRRBwBBwBRRRRR..",
+        "..RRRRRBwwwwBRRRRR..",
+        "..RRRRRBwwwwBRRRRR..",
+        "..DDDDDDDDDDDDDDDD..",
+        "....................",
+    };
+
+    // Arbol de fondo: copa redonda y tronco corto.
+    static final String[] ARBOL = {
+        ".....eeeee......",
+        "...eeEEEEEee....",
+        "..eEEEEEEEEEe...",
+        ".eEEEEEEEEEEEe..",
+        ".eEEEEEEEEEEEe..",
+        "eEEEEEEEEEEEEEe.",
+        "eEEEEEEEEEEEEEe.",
+        ".eEEEEEEEEEEEe..",
+        ".eEEEEEEEEEEEe..",
+        "..eEEEEEEEEEe...",
+        "...eeEEEEEee....",
+        ".....eeeee......",
+        "......uuu.......",
+        "......uuu.......",
+        "......uuu.......",
+        "................",
+    };
+
     // Parcela de tierra arada vista desde arriba, con borde de madera.
     static final String[] PARCELA = {
         "................",
@@ -196,6 +245,8 @@ public class GenerarSprites {
         guardarSprite("vaca", VACA, 6);
         guardarSprite("moneda", MONEDA, 3);
         guardarSprite("parcela", PARCELA, 6);
+        guardarSprite("granero", GRANERO, 7);
+        guardarSprite("arbol", ARBOL, 6);
 
         guardarTextura("pergamino", texturaPergamino(48, 48), 2);
         guardarTextura("tierra", texturaTierra(32, 32), 2);

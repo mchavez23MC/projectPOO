@@ -54,6 +54,14 @@
     -fx-background-radius: 42% 58% 0 0;
 }
 
+/* Nubes: elipse suave, sin borde duro, para que no compitan con los
+   sprites en primer plano. */
+.cloud {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 52%,
+        rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 62%, rgba(255,255,255,0.0) 100%);
+    -fx-background-radius: 999;
+}
+
 .night-overlay {
     -fx-background-color: #101A38;
 }
