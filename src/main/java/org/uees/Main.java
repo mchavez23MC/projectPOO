@@ -1,6 +1,7 @@
 package org.uees;
 
 import org.uees.Controller.GameController;
+import org.uees.config.Catalogo;
 import org.uees.repository.adapter.JsonRepo;
 import org.uees.service.AnimalService;
 import org.uees.service.CultivoServices;
@@ -27,8 +28,6 @@ import javafx.stage.Stage;
  */
 public class Main extends Application {
 
-    private static final String ARCHIVO_PARTIDA = "partida.json";
-
     @Override
     public void start(Stage stage) {
         // 1. Servicios del dominio (se inyectan por interfaz, no por clase concreta).
@@ -37,7 +36,7 @@ public class Main extends Application {
         CultivoServices cultivoServi = new CultivoServiceImpl();
         AnimalService animalServi = new AnimalServiceImpl();
         GranjaService granjaServi = new GranjaServiceImpl(parcelaServi, cultivoServi);
-        JsonRepo repoJson = new JsonRepo(ARCHIVO_PARTIDA);
+        JsonRepo repoJson = new JsonRepo(Catalogo.ARCHIVO_PARTIDA);
 
         // 2. Vista pura.
         MainView vista = new MainView();

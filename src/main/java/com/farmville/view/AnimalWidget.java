@@ -13,10 +13,17 @@ import javafx.scene.layout.VBox;
  * Muestra el icono y un chip de estado que le entrega el controlador,
  * y avisa por callback cuando el usuario pulsa el animal.</p>
  */
-public class AnimalWidget extends VBox {
+public final class AnimalWidget extends VBox {
 
-    /** Estados visuales posibles de un animal. Los decide el controlador. */
-    public enum Estado { HAMBRIENTA, ALIMENTADA, PRODUCTO_LISTO }
+    /**
+     * Estados visuales posibles de un animal. Los decide el controlador.
+     *
+     * <p>No hay un estado intermedio "alimentada, aun sin producir": en el
+     * modelo actual alimentar a un animal deja su producto disponible de
+     * inmediato. Si el dominio incorpora el ciclo de produccion nocturna,
+     * aqui es donde hay que anadirlo.</p>
+     */
+    public enum Estado { HAMBRIENTA, PRODUCTO_LISTO }
 
     private final Label iconoLabel;
     private final Label estadoLabel;
@@ -56,15 +63,11 @@ public class AnimalWidget extends VBox {
         iconoLabel.setText(iconoDe(animal));
         nombreLabel.setText(animal.getNombre() == null ? "" : animal.getNombre());
 
-        estadoLabel.getStyleClass().removeAll("st-hungry", "st-fed", "st-ready");
+        estadoLabel.getStyleClass().removeAll("st-hungry", "st-ready");
         switch (estado) {
             case HAMBRIENTA -> {
                 estadoLabel.setText("Hambrienta");
                 estadoLabel.getStyleClass().add("st-hungry");
-            }
-            case ALIMENTADA -> {
-                estadoLabel.setText("Alimentada");
-                estadoLabel.getStyleClass().add("st-fed");
             }
             case PRODUCTO_LISTO -> {
                 estadoLabel.setText("Producto listo");

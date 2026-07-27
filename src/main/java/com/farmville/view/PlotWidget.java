@@ -17,12 +17,11 @@ import javafx.scene.layout.VBox;
  * {@link #actualizar(Parcela, Estado)}; el widget solo se pinta y avisa
  * cuando el usuario hace clic.</p>
  */
-public class PlotWidget extends VBox {
+public final class PlotWidget extends VBox {
 
     /** Estados visuales posibles de una parcela. Los decide el controlador. */
     public enum Estado { VACIA, CRECIENDO, LISTA }
 
-    private final int numero;
     private final Label numLabel;
     private final Label iconoLabel;
     private final Label estadoLabel;
@@ -35,8 +34,6 @@ public class PlotWidget extends VBox {
      * @param numero posicion de la parcela en la granja, empezando en 1.
      */
     public PlotWidget(int numero) {
-        this.numero = numero;
-
         numLabel = new Label(String.valueOf(numero));
         numLabel.getStyleClass().add("plot-num");
 
@@ -52,11 +49,6 @@ public class PlotWidget extends VBox {
         getChildren().setAll(numLabel, iconoLabel, estadoLabel);
 
         setOnMouseClicked(e -> dispararAccion());
-    }
-
-    /** Numero de parcela que representa este widget (base 1). */
-    public int getNumero() {
-        return numero;
     }
 
     /**

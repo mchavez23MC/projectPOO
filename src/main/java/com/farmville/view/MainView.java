@@ -31,7 +31,7 @@ import javafx.util.Duration;
  * dias ni toca archivos. Expone metodos de entrada para que el controlador
  * la pinte, y propaga las acciones del usuario mediante callbacks.</p>
  */
-public class MainView extends StackPane {
+public final class MainView extends StackPane {
 
     private static final String NARRADOR = "Diario de la Granja";
 
@@ -41,7 +41,6 @@ public class MainView extends StackPane {
     private HBox hudStats;
 
     // Caja de dialogo
-    private Label speakerLabel;
     private Label dialogLabel;
 
     // Area central
@@ -149,7 +148,7 @@ public class MainView extends StackPane {
 
     /** Caja de dialogo inferior, estilo novela visual. */
     private VBox construirCajaDialogo() {
-        speakerLabel = new Label(NARRADOR);
+        Label speakerLabel = new Label(NARRADOR);
         speakerLabel.getStyleClass().add("name-tag");
 
         dialogLabel = new Label();
@@ -196,11 +195,6 @@ public class MainView extends StackPane {
         }));
         maquinaEscribir.setCycleCount(textoCompleto.length());
         maquinaEscribir.play();
-    }
-
-    /** Cambia el nombre que aparece en la placa del narrador. */
-    public void mostrarNarrador(String nombre) {
-        speakerLabel.setText(nombre);
     }
 
     /**
