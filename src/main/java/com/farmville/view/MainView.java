@@ -1,0 +1,319 @@
+package com.farmville.view;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+
+/**
+ * Vista principal del juego, con estetica de novela visual.
+ *
+ * <p>Estructura: HUD arriba (dia y monedas), area de trabajo intercambiable
+ * al centro (menu de opciones o tarjeta de estado) y caja de dialogo abajo
+ * con el narrador.</p>
+ *
+ * <p><b>Vista pura.</b> No guarda la granja, no valida monedas, no avanza
+ * dias ni toca archivos. Expone metodos de entrada para que el controlador
+ * la pinte, y propaga las acciones del usuario mediante callbacks.</p>
+ */
+public class MainView extends StackPane {
+
+    private static final String NARRADOR = "Diario de la Granja";
+
+    // HUD
+    private Label dayLabel;
+    private Label coinLabel;
+    private HBox hudStats;
+
+    // Caja de dialogo
+    private Label speakerLabel;
+    private Label dialogLabel;
+
+    // Area central
+    private VBox choicesBox;
+    private VBox vistaBox;
+    private StackPane centro;
+
+    // Efectos
+    private Region nightOverlay;
+    private Timeline maquinaEscribir;
+    private String textoCompleto = "";
+
+    public MainView() {
+        inicializarComponentesVisuales();
+    }
+
+    // ------------------------------------------------------------------
+    // Construccion del layout
+    // ------------------------------------------------------------------
+
+    private void inicializarComponentesVisuales() {
+        BorderPane contenido = new BorderPane();
+        contenido.setPickOnBounds(false);
+        contenido.setTop(construirHud());
+        contenido.setCenter(construirCentro());
+        contenido.setBottom(construirCajaDialogo());
+
+        nightOverlay = new Region();
+        nightOverlay.getStyleClass().add("night-overlay");
+        nightOverlay.setMouseTransparent(true);
+        nightOverlay.setOpacity(0);
+
+        getStyleClass().add("sky");
+        getChildren().setAll(construirFondo(), contenido, nightOverlay);
+    }
+
+    /** Escenario de fondo dibujado con CSS: sol y colinas sobre el cielo. */
+    private StackPane construirFondo() {
+        Region sol = new Region();
+        sol.getStyleClass().add("sun");
+        sol.setMaxSize(96, 96);
+        StackPane.setAlignment(sol, Pos.TOP_RIGHT);
+        StackPane.setMargin(sol, new Insets(46, 90, 0, 0));
+
+        Region colinaLejos = new Region();
+        colinaLejos.getStyleClass().add("hill-far");
+        colinaLejos.setMaxHeight(300);
+        StackPane.setAlignment(colinaLejos, Pos.BOTTOM_CENTER);
+
+        Region colinaCerca = new Region();
+        colinaCerca.getStyleClass().add("hill-near");
+        colinaCerca.setMaxHeight(210);
+        StackPane.setAlignment(colinaCerca, Pos.BOTTOM_CENTER);
+
+        StackPane fondo = new StackPane(sol, colinaLejos, colinaCerca);
+        fondo.setMouseTransparent(true);
+        return fondo;
+    }
+
+    private HBox construirHud() {
+        Label titulo = new Label("FarmVille");
+        titulo.getStyleClass().add("title-chip");
+
+        dayLabel = new Label();
+        dayLabel.getStyleClass().add("chip");
+        coinLabel = new Label();
+        coinLabel.getStyleClass().add("chip");
+
+        hudStats = new HBox(10, dayLabel, coinLabel);
+        hudStats.setAlignment(Pos.CENTER_RIGHT);
+        hudStats.setVisible(false);
+
+        Region sep = new Region();
+        HBox.setHgrow(sep, Priority.ALWAYS);
+
+        HBox hud = new HBox(10, titulo, sep, hudStats);
+        hud.getStyleClass().add("hud");
+        hud.setAlignment(Pos.CENTER_LEFT);
+        hud.setPadding(new Insets(14, 18, 4, 18));
+        return hud;
+    }
+
+    /** Zona central: aqui viven las opciones del menu o la tarjeta de estado. */
+    private StackPane construirCentro() {
+        choicesBox = new VBox(10);
+        choicesBox.setAlignment(Pos.CENTER);
+        choicesBox.setMaxWidth(420);
+
+        vistaBox = new VBox(10);
+        vistaBox.setAlignment(Pos.TOP_CENTER);
+        vistaBox.getStyleClass().add("view-card");
+        vistaBox.setMaxWidth(640);
+        vistaBox.setVisible(false);
+
+        centro = new StackPane(vistaBox, choicesBox);
+        centro.setPadding(new Insets(8, 20, 8, 20));
+        return centro;
+    }
+
+    /** Caja de dialogo inferior, estilo novela visual. */
+    private VBox construirCajaDialogo() {
+        speakerLabel = new Label(NARRADOR);
+        speakerLabel.getStyleClass().add("name-tag");
+
+        dialogLabel = new Label();
+        dialogLabel.getStyleClass().add("vn-text");
+        dialogLabel.setWrapText(true);
+        dialogLabel.setMaxWidth(Double.MAX_VALUE);
+
+        VBox panel = new VBox(8, speakerLabel, dialogLabel);
+        panel.getStyleClass().add("vn-panel");
+        panel.setPadding(new Insets(14, 22, 18, 22));
+        // Clic sobre el dialogo: completa el texto al instante (convencion VN).
+        panel.setOnMouseClicked(e -> completarTexto());
+
+        VBox contenedor = new VBox(panel);
+        contenedor.setPadding(new Insets(0, 20, 16, 20));
+        return contenedor;
+    }
+
+    // ------------------------------------------------------------------
+    // Entrada: metodos que usa el controlador para pintar informacion
+    // ------------------------------------------------------------------
+
+    /** Actualiza los chips de monedas y dia, y hace visible el HUD. */
+    public void actualizarHUD(int monedas, int dia) {
+        hudStats.setVisible(true);
+        coinLabel.setText("Monedas: " + monedas);
+        dayLabel.setText("Dia " + dia);
+    }
+
+    /** Escribe la narracion con efecto maquina de escribir. */
+    public void mostrarMensajeNarrador(String texto) {
+        if (maquinaEscribir != null) {
+            maquinaEscribir.stop();
+        }
+        textoCompleto = texto == null ? "" : texto;
+        dialogLabel.setText("");
+        if (textoCompleto.isEmpty()) {
+            return;
+        }
+        final int[] i = {0};
+        maquinaEscribir = new Timeline(new KeyFrame(Duration.millis(16), e -> {
+            i[0]++;
+            dialogLabel.setText(textoCompleto.substring(0, Math.min(i[0], textoCompleto.length())));
+        }));
+        maquinaEscribir.setCycleCount(textoCompleto.length());
+        maquinaEscribir.play();
+    }
+
+    /** Cambia el nombre que aparece en la placa del narrador. */
+    public void mostrarNarrador(String nombre) {
+        speakerLabel.setText(nombre);
+    }
+
+    /**
+     * Genera los botones del menu de opciones.
+     *
+     * @param opcionesTextos   etiquetas a mostrar, en orden.
+     * @param seleccionCallback recibe el indice de la opcion elegida.
+     */
+    public void cargarOpcionesDialogo(List<String> opcionesTextos, Consumer<Integer> seleccionCallback) {
+        choicesBox.getChildren().clear();
+        for (int i = 0; i < opcionesTextos.size(); i++) {
+            final int indice = i;
+            Button boton = new Button(opcionesTextos.get(i));
+            boton.getStyleClass().add("choice-btn");
+            boton.setMaxWidth(Double.MAX_VALUE);
+            boton.setOnAction(e -> {
+                if (seleccionCallback != null) {
+                    seleccionCallback.accept(indice);
+                }
+            });
+            choicesBox.getChildren().add(boton);
+        }
+        animarEntrada(choicesBox);
+    }
+
+    /**
+     * Pide el nombre del jugador en la pantalla de bienvenida.
+     *
+     * @param nombreSugerido texto inicial del campo.
+     * @param textoBoton     etiqueta del boton de confirmacion.
+     * @param onConfirmar    recibe el nombre escrito (nunca vacio).
+     */
+    public void pedirNombreJugador(String nombreSugerido, String textoBoton, Consumer<String> onConfirmar) {
+        ocultarVistaCentral();
+
+        TextField campo = new TextField(nombreSugerido);
+        campo.getStyleClass().add("name-field");
+        campo.setMaxWidth(300);
+
+        Button confirmar = new Button(textoBoton);
+        confirmar.getStyleClass().add("choice-btn");
+        confirmar.setMaxWidth(Double.MAX_VALUE);
+        confirmar.setOnAction(e -> {
+            String nombre = campo.getText() == null || campo.getText().isBlank()
+                    ? nombreSugerido
+                    : campo.getText().trim();
+            if (onConfirmar != null) {
+                onConfirmar.accept(nombre);
+            }
+        });
+        campo.setOnAction(confirmar.getOnAction()::handle);
+
+        choicesBox.getChildren().setAll(campo, confirmar);
+        animarEntrada(choicesBox);
+    }
+
+    /** Muestra la tarjeta central con el contenido indicado (parcelas, corral...). */
+    public void mostrarVistaCentral(List<Node> contenido) {
+        vistaBox.getChildren().setAll(contenido);
+        vistaBox.setVisible(true);
+    }
+
+    /** Oculta la tarjeta central y deja solo el menu de opciones. */
+    public void ocultarVistaCentral() {
+        vistaBox.setVisible(false);
+        vistaBox.getChildren().clear();
+    }
+
+    /** Limpia el menu de opciones (por ejemplo durante una transicion). */
+    public void limpiarOpciones() {
+        choicesBox.getChildren().clear();
+    }
+
+    /**
+     * Reproduce la transicion de anochecer y amanecer.
+     *
+     * <p>La vista solo anima: el cambio de dia lo hace el controlador dentro
+     * de {@code alOscurecer}, que se ejecuta cuando la pantalla esta oscura.</p>
+     *
+     * @param alOscurecer accion a ejecutar en el punto mas oscuro de la transicion.
+     */
+    public void reproducirTransicionNoche(Runnable alOscurecer) {
+        FadeTransition oscurecer = new FadeTransition(Duration.millis(900), nightOverlay);
+        oscurecer.setFromValue(0);
+        oscurecer.setToValue(0.75);
+        oscurecer.setOnFinished(e -> {
+            if (alOscurecer != null) {
+                alOscurecer.run();
+            }
+            FadeTransition aclarar = new FadeTransition(Duration.millis(900), nightOverlay);
+            aclarar.setFromValue(0.75);
+            aclarar.setToValue(0);
+            aclarar.play();
+        });
+        oscurecer.play();
+    }
+
+    /** Crea un titulo con el estilo de las tarjetas de estado. */
+    public Label crearTituloVista(String texto) {
+        Label titulo = new Label(texto);
+        titulo.getStyleClass().add("view-title");
+        return titulo;
+    }
+
+    // ------------------------------------------------------------------
+    // Internos
+    // ------------------------------------------------------------------
+
+    private void completarTexto() {
+        if (maquinaEscribir != null) {
+            maquinaEscribir.stop();
+        }
+        dialogLabel.setText(textoCompleto);
+    }
+
+    private void animarEntrada(Node nodo) {
+        FadeTransition ft = new FadeTransition(Duration.millis(350), nodo);
+        ft.setFromValue(0);
+        ft.setToValue(1);
+        ft.play();
+    }
+}
