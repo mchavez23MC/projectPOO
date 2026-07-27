@@ -7,6 +7,8 @@ import org.uees.model.Parcela;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
@@ -17,14 +19,17 @@ import javafx.scene.layout.VBox;
  * {@link #actualizar(Parcela, Estado)}; el widget solo se pinta y avisa
  * cuando el usuario hace clic.</p>
  */
-public final class PlotWidget extends VBox {
+public final class PlotWidget extends StackPane {
 
     /** Estados visuales posibles de una parcela. Los decide el controlador. */
     public enum Estado { VACIA, CRECIENDO, LISTA }
 
+    private static final double LADO_SPRITE = 52;
+
     private final Label numLabel;
-    private final Label iconoLabel;
     private final Label estadoLabel;
+    private final ImageView sprite;
+    private final VBox contenido;
 
     private Estado estado = Estado.VACIA;
     private Consumer<PlotWidget> onSembrarClicked;
@@ -36,17 +41,22 @@ public final class PlotWidget extends VBox {
     public PlotWidget(int numero) {
         numLabel = new Label(String.valueOf(numero));
         numLabel.getStyleClass().add("plot-num");
+        StackPane.setAlignment(numLabel, Pos.TOP_LEFT);
 
-        iconoLabel = new Label(".");
-        iconoLabel.getStyleClass().add("crop-icon");
+        sprite = new ImageView();
+        sprite.setSmooth(false);
+        sprite.setPreserveRatio(true);
+        sprite.setFitWidth(LADO_SPRITE);
+        sprite.setFitHeight(LADO_SPRITE);
 
         estadoLabel = new Label("Vacia");
-        estadoLabel.getStyleClass().add("state-label");
+        estadoLabel.getStyleClass().add("plot-state");
 
-        setSpacing(2);
-        setAlignment(Pos.CENTER);
+        contenido = new VBox(1, sprite, estadoLabel);
+        contenido.setAlignment(Pos.CENTER);
+
         getStyleClass().addAll("plot", "plot-empty");
-        getChildren().setAll(numLabel, iconoLabel, estadoLabel);
+        getChildren().setAll(contenido, numLabel);
 
         setOnMouseClicked(e -> dispararAccion());
     }
@@ -63,15 +73,21 @@ public final class PlotWidget extends VBox {
 
         switch (estado) {
             case VACIA -> {
-                iconoLabel.setText(".");
+                sprite.setImage(null);
+                sprite.setOpacity(1);
                 estadoLabel.setText("Vacia");
             }
             case CRECIENDO -> {
-                iconoLabel.setText(iconoDe(cultivo));
-                estadoLabel.setText(cultivo.getDiasTranscurridos() + "/" + cultivo.getDiasCosecha());
+                // Recien sembrada se ve el brote; luego el cultivo, atenuado
+                // hasta que este listo.
+                boolean reciensembrada = cultivo.getDiasTranscurridos() == 0;
+                sprite.setImage(Sprites.imagen(reciensembrada ? "brote" : spriteDe(cultivo)));
+                sprite.setOpacity(reciensembrada ? 1 : 0.75);
+                estadoLabel.setText(cultivo.getDiasTranscurridos() + " / " + cultivo.getDiasCosecha());
             }
             case LISTA -> {
-                iconoLabel.setText(iconoDe(cultivo));
+                sprite.setImage(Sprites.imagen(spriteDe(cultivo)));
+                sprite.setOpacity(1);
                 estadoLabel.setText("LISTO");
             }
         }
@@ -99,12 +115,12 @@ public final class PlotWidget extends VBox {
         }
     }
 
-    /** El modelo de org.uees no tiene subclases, asi que el icono sale del nombre. */
-    private String iconoDe(Cultivo cultivo) {
+    /** El modelo de org.uees no tiene subclases: el sprite sale del nombre. */
+    private String spriteDe(Cultivo cultivo) {
         if (cultivo == null || cultivo.getNombre() == null) {
-            return ".";
+            return "brote";
         }
-        return cultivo.getNombre().toLowerCase().startsWith("ma") ? "🌽" : "🌾";
+        return cultivo.getNombre().toLowerCase().startsWith("ma") ? "maiz" : "trigo";
     }
 
     private String claseDe(Estado estado) {

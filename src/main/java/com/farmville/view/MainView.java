@@ -104,9 +104,12 @@ public final class MainView extends StackPane {
         titulo.getStyleClass().add("title-chip");
 
         dayLabel = new Label();
-        dayLabel.getStyleClass().add("chip");
+        dayLabel.getStyleClass().addAll("chip", "chip-day");
+
         coinLabel = new Label();
-        coinLabel.getStyleClass().add("chip");
+        coinLabel.getStyleClass().addAll("chip", "chip-coin");
+        coinLabel.setGraphic(Sprites.vista("moneda", 20));
+        coinLabel.setGraphicTextGap(7);
 
         hudStats = new HBox(10, dayLabel, coinLabel);
         hudStats.setAlignment(Pos.CENTER_RIGHT);
@@ -174,7 +177,7 @@ public final class MainView extends StackPane {
     /** Actualiza los chips de monedas y dia, y hace visible el HUD. */
     public void actualizarHUD(int monedas, int dia) {
         hudStats.setVisible(true);
-        coinLabel.setText("Monedas: " + monedas);
+        coinLabel.setText(String.valueOf(monedas));
         dayLabel.setText("Dia " + dia);
     }
 
@@ -198,18 +201,39 @@ public final class MainView extends StackPane {
     }
 
     /**
+     * Una entrada del menu de opciones.
+     *
+     * @param texto  etiqueta visible.
+     * @param sprite nombre del sprite a mostrar a la izquierda, o
+     *               {@code null} si la opcion no lleva icono.
+     */
+    public record OpcionMenu(String texto, String sprite) {
+
+        /** Opcion sin icono. */
+        public OpcionMenu(String texto) {
+            this(texto, null);
+        }
+    }
+
+    /**
      * Genera los botones del menu de opciones.
      *
-     * @param opcionesTextos   etiquetas a mostrar, en orden.
+     * @param opciones          entradas a mostrar, en orden.
      * @param seleccionCallback recibe el indice de la opcion elegida.
      */
-    public void cargarOpcionesDialogo(List<String> opcionesTextos, Consumer<Integer> seleccionCallback) {
+    public void cargarOpcionesDialogo(List<OpcionMenu> opciones, Consumer<Integer> seleccionCallback) {
         choicesBox.getChildren().clear();
-        for (int i = 0; i < opcionesTextos.size(); i++) {
+        for (int i = 0; i < opciones.size(); i++) {
             final int indice = i;
-            Button boton = new Button(opcionesTextos.get(i));
+            OpcionMenu opcion = opciones.get(i);
+
+            Button boton = new Button(opcion.texto());
             boton.getStyleClass().add("choice-btn");
             boton.setMaxWidth(Double.MAX_VALUE);
+            if (opcion.sprite() != null) {
+                boton.setGraphic(Sprites.vista(opcion.sprite(), 34));
+                boton.setGraphicTextGap(12);
+            }
             boton.setOnAction(e -> {
                 if (seleccionCallback != null) {
                     seleccionCallback.accept(indice);

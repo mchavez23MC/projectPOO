@@ -48,8 +48,19 @@ import javafx.scene.layout.FlowPane;
  */
 public final class GameController {
 
-    /** Opcion de menu: etiqueta visible + accion a ejecutar. */
-    private record Opcion(String texto, Runnable accion) { }
+    /**
+     * Opcion de menu: etiqueta, sprite opcional y accion a ejecutar.
+     *
+     * @param sprite nombre del arte a mostrar en el boton, o {@code null}
+     *               para las opciones de navegacion, que van sin icono.
+     */
+    private record Opcion(String texto, String sprite, Runnable accion) {
+
+        /** Opcion sin icono. */
+        Opcion(String texto, Runnable accion) {
+            this(texto, null, accion);
+        }
+    }
 
     private final MainView vista;
     private final JugadorService jugadorServi;
@@ -127,12 +138,12 @@ public final class GameController {
         refrescarHud();
         vista.ocultarVistaCentral();
         mostrar(texto,
-                new Opcion("🌾  Atender los cultivos", this::menuCultivos),
-                new Opcion("🐄  Cuidar a los animales", this::menuAnimales),
-                new Opcion("🏪  Ir al mercado", this::menuMercado),
-                new Opcion("📖  Ver la granja", this::verGranja),
-                new Opcion("💾  Guardar / Cargar partida", this::menuPartida),
-                new Opcion("🌙  Terminar el dia", this::terminarDia));
+                new Opcion("Atender los cultivos", this::menuCultivos),
+                new Opcion("Cuidar a los animales", this::menuAnimales),
+                new Opcion("Ir al mercado", this::menuMercado),
+                new Opcion("Ver la granja", this::verGranja),
+                new Opcion("Guardar / Cargar partida", this::menuPartida),
+                new Opcion("Terminar el dia", this::terminarDia));
     }
 
     // ------------------------------------------------------------------
@@ -143,10 +154,10 @@ public final class GameController {
         vista.ocultarVistaCentral();
         mostrar("Caminas hacia el campo. La tierra huele a manana fresca. "
                 + "Que quieres hacer con los cultivos?",
-                new Opcion("🌱  Sembrar", this::elegirParcelaParaSembrar),
-                new Opcion("🌾  Cosechar", this::elegirParcelaParaCosechar),
-                new Opcion("👀  Ver las parcelas", this::verParcelas),
-                new Opcion("⬅  Volver", () -> menuPrincipal("Vuelves al centro de la granja. Que mas quieres hacer?")));
+                new Opcion("Sembrar", this::elegirParcelaParaSembrar),
+                new Opcion("Cosechar", this::elegirParcelaParaCosechar),
+                new Opcion("Ver las parcelas", this::verParcelas),
+                new Opcion("Volver", () -> menuPrincipal("Vuelves al centro de la granja. Que mas quieres hacer?")));
     }
 
     private void elegirParcelaParaSembrar() {
@@ -163,36 +174,36 @@ public final class GameController {
         if (ops.isEmpty()) {
             mostrar("Recorres el campo, pero no tienes parcelas vacias donde sembrar. "
                     + "Podrias cosechar primero, o comprar mas terreno en el mercado.",
-                    new Opcion("⬅  Volver", this::menuCultivos));
+                    new Opcion("Volver", this::menuCultivos));
             return;
         }
-        ops.add(new Opcion("⬅  Volver", this::menuCultivos));
+        ops.add(new Opcion("Volver", this::menuCultivos));
         mostrar("Te arrodillas junto a la tierra. En que parcela quieres sembrar?", ops);
     }
 
     private void elegirCultivo(Parcela parcela, int numero) {
         List<Opcion> ops = new ArrayList<>();
         for (TipoCultivo tipo : TipoCultivo.values()) {
-            ops.add(new Opcion(iconoDe(tipo) + "  " + tipo.getNombre()
-                    + "  (semilla: " + tipo.getCostoSemilla() + " monedas, "
+            ops.add(new Opcion(tipo.getNombre()
+                    + "   (semilla: " + tipo.getCostoSemilla() + " monedas, "
                     + tipo.getDiasCosecha() + " dias)",
-                    () -> sembrar(parcela, numero, tipo)));
+                    spriteDe(tipo), () -> sembrar(parcela, numero, tipo)));
         }
-        ops.add(new Opcion("⬅  Volver", this::elegirParcelaParaSembrar));
+        ops.add(new Opcion("Volver", this::elegirParcelaParaSembrar));
         mostrar("Sacas tu bolsa de semillas. Que quieres sembrar en la parcela " + numero + "?", ops);
     }
 
     private void sembrar(Parcela parcela, int numero, TipoCultivo tipo) {
         if (parcelaServi.tieneCultivo(parcela)) {
             mostrar("La parcela " + numero + " ya tiene un cultivo sembrado.",
-                    new Opcion("⬅  Volver", this::menuCultivos));
+                    new Opcion("Volver", this::menuCultivos));
             return;
         }
         if (!cobrar(tipo.getCostoSemilla())) {
             mostrar("Cuentas tus monedas: la semilla cuesta " + tipo.getCostoSemilla()
                     + " y solo tienes " + jugadorServi.obtenerMonedas(granja.getJugador())
                     + ". El bolsillo manda en el campo...",
-                    new Opcion("⬅  Volver", this::menuCultivos));
+                    new Opcion("Volver", this::menuCultivos));
             return;
         }
 
@@ -201,9 +212,9 @@ public final class GameController {
         refrescarHud();
         mostrar("Siembras " + cultivo.getNombre().toLowerCase() + " en la parcela " + numero
                 + " y riegas la tierra con cuidado. En " + cultivo.getDiasCosecha() + " dias estara listo.",
-                new Opcion("🌱  Sembrar otra parcela", this::elegirParcelaParaSembrar),
-                new Opcion("⬅  Volver a los cultivos", this::menuCultivos),
-                new Opcion("🏡  Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                new Opcion("Sembrar otra parcela", this::elegirParcelaParaSembrar),
+                new Opcion("Volver a los cultivos", this::menuCultivos),
+                new Opcion("Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     private void elegirParcelaParaCosechar() {
@@ -221,17 +232,17 @@ public final class GameController {
         if (ops.isEmpty()) {
             mostrar("Revisas los cultivos uno por uno... ninguno esta listo todavia. "
                     + "La paciencia tambien se cosecha: avanza el dia y volveran a crecer.",
-                    new Opcion("⬅  Volver", this::menuCultivos));
+                    new Opcion("Volver", this::menuCultivos));
             return;
         }
-        ops.add(new Opcion("⬅  Volver", this::menuCultivos));
+        ops.add(new Opcion("Volver", this::menuCultivos));
         mostrar("Afila la hoz! Que parcela quieres cosechar?", ops);
     }
 
     private void cosechar(Parcela parcela, int numero) {
         Cultivo cosechado = parcelaServi.cosecharCultivo(parcela);
         if (cosechado == null) {
-            mostrar("La parcela " + numero + " esta vacia.", new Opcion("⬅  Volver", this::menuCultivos));
+            mostrar("La parcela " + numero + " esta vacia.", new Opcion("Volver", this::menuCultivos));
             return;
         }
         int ganancia = cosechado.getPrecio();
@@ -239,9 +250,9 @@ public final class GameController {
         refrescarHud();
         mostrar("Cosechas el " + cosechado.getNombre().toLowerCase() + " de la parcela " + numero
                 + " y lo vendes en el pueblo. Ganas " + ganancia + " monedas!",
-                new Opcion("🌾  Cosechar otra parcela", this::elegirParcelaParaCosechar),
-                new Opcion("⬅  Volver a los cultivos", this::menuCultivos),
-                new Opcion("🏡  Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                new Opcion("Cosechar otra parcela", this::elegirParcelaParaCosechar),
+                new Opcion("Volver a los cultivos", this::menuCultivos),
+                new Opcion("Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     private void verParcelas() {
@@ -251,7 +262,7 @@ public final class GameController {
         vista.mostrarVistaCentral(nodos);
         vista.mostrarMensajeNarrador("Contemplas tus "
                 + granjaServi.obtenerParcelas(granja).size() + " parcela(s) bajo el sol...");
-        opciones(new Opcion("⬅  Volver", this::menuCultivos));
+        opciones(new Opcion("Volver", this::menuCultivos));
     }
 
     // ------------------------------------------------------------------
@@ -262,10 +273,10 @@ public final class GameController {
         vista.ocultarVistaCentral();
         mostrar("Te acercas al corral. Los animales levantan la cabeza al verte llegar. "
                 + "Que quieres hacer?",
-                new Opcion("🌽  Alimentar a un animal", this::elegirAnimalParaAlimentar),
-                new Opcion("🧺  Recolectar productos", this::recolectar),
-                new Opcion("👀  Ver el corral", this::verCorral),
-                new Opcion("⬅  Volver", () -> menuPrincipal("Vuelves al centro de la granja. Que mas quieres hacer?")));
+                new Opcion("Alimentar a un animal", this::elegirAnimalParaAlimentar),
+                new Opcion("Recolectar productos", this::recolectar),
+                new Opcion("Ver el corral", this::verCorral),
+                new Opcion("Volver", () -> menuPrincipal("Vuelves al centro de la granja. Que mas quieres hacer?")));
     }
 
     private void elegirAnimalParaAlimentar() {
@@ -273,17 +284,17 @@ public final class GameController {
         List<Opcion> ops = new ArrayList<>();
         for (Animal animal : granjaServi.obtenerAnimales(granja)) {
             if (!animal.isAlimentado()) {
-                ops.add(new Opcion(iconoDe(animal) + "  " + animal.getNombre() + " (hambrienta)",
-                        () -> alimentar(animal)));
+                ops.add(new Opcion(animal.getNombre() + "   (hambrienta)",
+                        spriteDe(animal), () -> alimentar(animal)));
             }
         }
         if (ops.isEmpty()) {
             mostrar("Revisas los comederos: todos los animales ya estan alimentados. "
                     + "Puedes pasar a recolectar sus productos.",
-                    new Opcion("⬅  Volver", this::menuAnimales));
+                    new Opcion("Volver", this::menuAnimales));
             return;
         }
-        ops.add(new Opcion("⬅  Volver", this::menuAnimales));
+        ops.add(new Opcion("Volver", this::menuAnimales));
         mostrar("Tomas un punado de alimento. A quien le toca comer?", ops);
     }
 
@@ -293,9 +304,9 @@ public final class GameController {
         mostrar("Alimentas a tu " + animal.getNombre().toLowerCase() + ". "
                 + (TipoAnimal.desde(animal) == TipoAnimal.VACA ? "Muge agradecida." : "Cacarea contenta.")
                 + " Ya puedes recolectar su producto.",
-                new Opcion("🌽  Alimentar a otro", this::elegirAnimalParaAlimentar),
-                new Opcion("🧺  Recolectar productos", this::recolectar),
-                new Opcion("⬅  Volver al corral", this::menuAnimales));
+                new Opcion("Alimentar a otro", this::elegirAnimalParaAlimentar),
+                new Opcion("Recolectar productos", this::recolectar),
+                new Opcion("Volver al corral", this::menuAnimales));
     }
 
     private void recolectar() {
@@ -323,7 +334,7 @@ public final class GameController {
         if (recolectados.isEmpty()) {
             mostrar("Buscas en los nidos y en el establo... nada por ahora. "
                     + "Alimenta a los animales para que produzcan.",
-                    new Opcion("⬅  Volver", this::menuAnimales));
+                    new Opcion("Volver", this::menuAnimales));
             return;
         }
 
@@ -331,8 +342,8 @@ public final class GameController {
         refrescarHud();
         mostrar("Recolectas " + recolectados.size() + " producto(s) (" + detalle
                 + ") y los vendes en el pueblo. Ganas " + total + " monedas!",
-                new Opcion("⬅  Volver al corral", this::menuAnimales),
-                new Opcion("🏡  Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                new Opcion("Volver al corral", this::menuAnimales),
+                new Opcion("Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     private void verCorral() {
@@ -341,7 +352,7 @@ public final class GameController {
         nodos.add(gridDeAnimales());
         vista.mostrarVistaCentral(nodos);
         vista.mostrarMensajeNarrador("Los animales pastan tranquilos en el corral...");
-        opciones(new Opcion("⬅  Volver", this::menuAnimales));
+        opciones(new Opcion("Volver", this::menuAnimales));
     }
 
     // ------------------------------------------------------------------
@@ -351,13 +362,14 @@ public final class GameController {
     private void menuMercado() {
         vista.ocultarVistaCentral();
         List<Opcion> ops = new ArrayList<>();
-        ops.add(new Opcion("🚧  Comprar parcela (" + Catalogo.COSTO_PARCELA + " monedas)",
-                this::comprarParcela));
+        ops.add(new Opcion("Comprar parcela   (" + Catalogo.COSTO_PARCELA + " monedas)",
+                "parcela", this::comprarParcela));
         for (TipoAnimal tipo : TipoAnimal.values()) {
-            ops.add(new Opcion(iconoDe(tipo) + "  Comprar " + tipo.getNombre().toLowerCase()
-                    + " (" + tipo.getCosto() + " monedas)", () -> comprarAnimal(tipo)));
+            ops.add(new Opcion("Comprar " + tipo.getNombre().toLowerCase()
+                    + "   (" + tipo.getCosto() + " monedas)",
+                    spriteDe(tipo), () -> comprarAnimal(tipo)));
         }
-        ops.add(new Opcion("⬅  Volver",
+        ops.add(new Opcion("Volver",
                 () -> menuPrincipal("Regresas del mercado. Que mas quieres hacer?")));
         mostrar("Llegas al mercado del pueblo. El vendedor te saluda con una sonrisa: "
                 + "\"Que va a llevar hoy?\"", ops);
@@ -368,14 +380,14 @@ public final class GameController {
         if (parcelas.size() >= Catalogo.MAX_PARCELAS) {
             mostrar("\"Lo siento\", dice el vendedor, \"ya no queda mas terreno junto a tu granja.\" "
                     + "(Maximo " + Catalogo.MAX_PARCELAS + " parcelas.)",
-                    new Opcion("⬅  Volver al mercado", this::menuMercado));
+                    new Opcion("Volver al mercado", this::menuMercado));
             return;
         }
         Parcela nueva = new Parcela("P" + (parcelas.size() + 1), Catalogo.COSTO_PARCELA);
         if (!parcelaServi.puedeComprar(nueva, jugadorServi.obtenerMonedas(granja.getJugador()))) {
             mostrar("\"Con " + jugadorServi.obtenerMonedas(granja.getJugador()) + " monedas no alcanza, "
                     + "el terreno cuesta " + Catalogo.COSTO_PARCELA + ".\" El vendedor niega con la cabeza.",
-                    new Opcion("⬅  Volver al mercado", this::menuMercado));
+                    new Opcion("Volver al mercado", this::menuMercado));
             return;
         }
         cobrar(Catalogo.COSTO_PARCELA);
@@ -383,23 +395,23 @@ public final class GameController {
         refrescarHud();
         mostrar("Firmas la escritura y el terreno es tuyo. Tu granja se extiende un poco mas: "
                 + "ahora tienes " + granjaServi.obtenerParcelas(granja).size() + " parcelas.",
-                new Opcion("🏪  Seguir comprando", this::menuMercado),
-                new Opcion("🏡  Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                new Opcion("Seguir comprando", this::menuMercado),
+                new Opcion("Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     private void comprarAnimal(TipoAnimal tipo) {
         if (!cobrar(tipo.getCosto())) {
             mostrar("\"Con " + jugadorServi.obtenerMonedas(granja.getJugador()) + " monedas no alcanza, "
                     + "cuesta " + tipo.getCosto() + ".\" El vendedor niega con la cabeza.",
-                    new Opcion("⬅  Volver al mercado", this::menuMercado));
+                    new Opcion("Volver al mercado", this::menuMercado));
             return;
         }
         granjaServi.agregarAnimal(granja, crearAnimal(tipo));
         refrescarHud();
         mostrar("Un(a) " + tipo.getNombre().toLowerCase() + " nuevo(a) te sigue de vuelta a la granja. "
                 + "Recuerda alimentarlo(a) para que produzca.",
-                new Opcion("🏪  Seguir comprando", this::menuMercado),
-                new Opcion("🏡  Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                new Opcion("Seguir comprando", this::menuMercado),
+                new Opcion("Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     // ------------------------------------------------------------------
@@ -414,16 +426,16 @@ public final class GameController {
         nodos.add(gridDeAnimales());
         vista.mostrarVistaCentral(nodos);
         vista.mostrarMensajeNarrador(resumenDeGranja());
-        opciones(new Opcion("⬅  Volver", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+        opciones(new Opcion("Volver", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     private void menuPartida() {
         vista.ocultarVistaCentral();
         mostrar("Abres tu diario de la granja. Quieres guardar tu progreso o retomar "
                 + "una partida anterior?",
-                new Opcion("💾  Guardar partida", this::guardar),
-                new Opcion("📂  Cargar partida", this::cargar),
-                new Opcion("⬅  Volver", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                new Opcion("Guardar partida", this::guardar),
+                new Opcion("Cargar partida", this::cargar),
+                new Opcion("Volver", () -> menuPrincipal("Que mas quieres hacer hoy?")));
     }
 
     private void guardar() {
@@ -431,10 +443,10 @@ public final class GameController {
             repoJson.save(granja);
             mostrar("Escribes cuidadosamente en tu diario... Partida guardada en "
                     + Catalogo.ARCHIVO_PARTIDA + ".",
-                    new Opcion("⬅  Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
+                    new Opcion("Volver al menu principal", () -> menuPrincipal("Que mas quieres hacer hoy?")));
         } catch (IOException ex) {
             mostrar("Se te mancha la pagina de tinta... No se pudo guardar: " + ex.getMessage(),
-                    new Opcion("⬅  Volver", this::menuPartida));
+                    new Opcion("Volver", this::menuPartida));
         }
     }
 
@@ -444,7 +456,7 @@ public final class GameController {
             if (cargada == null) {
                 mostrar("Hojeas el diario, pero las paginas estan en blanco. "
                         + "No hay ninguna partida guardada.",
-                        new Opcion("⬅  Volver", this::menuPartida));
+                        new Opcion("Volver", this::menuPartida));
                 return;
             }
             granja = normalizar(cargada);
@@ -453,13 +465,13 @@ public final class GameController {
                     + granja.getJugador().getNombre() + ". Que quieres hacer hoy?");
         } catch (IOException ex) {
             mostrar("No se pudo leer el archivo de partida: " + ex.getMessage(),
-                    new Opcion("⬅  Volver", this::menuPartida));
+                    new Opcion("Volver", this::menuPartida));
         } catch (JsonSyntaxException ex) {
             // El archivo existe pero su contenido no encaja con el modelo
             // (por ejemplo un precio decimal donde se espera un entero).
             mostrar("El archivo de partida esta danado y no se pudo interpretar: "
                     + ex.getMessage(),
-                    new Opcion("⬅  Volver", this::menuPartida));
+                    new Opcion("Volver", this::menuPartida));
         }
     }
 
@@ -494,11 +506,11 @@ public final class GameController {
     }
 
     private void opciones(List<Opcion> ops) {
-        List<String> etiquetas = new ArrayList<>();
+        List<MainView.OpcionMenu> entradas = new ArrayList<>();
         for (Opcion op : ops) {
-            etiquetas.add(op.texto());
+            entradas.add(new MainView.OpcionMenu(op.texto(), op.sprite()));
         }
-        vista.cargarOpcionesDialogo(etiquetas, indice -> ops.get(indice).accion().run());
+        vista.cargarOpcionesDialogo(entradas, indice -> ops.get(indice).accion().run());
     }
 
     private void refrescarHud() {
@@ -606,16 +618,16 @@ public final class GameController {
         return tipo.crear(contadorAnimales);
     }
 
-    private String iconoDe(Animal animal) {
-        return iconoDe(TipoAnimal.desde(animal));
+    private String spriteDe(Animal animal) {
+        return spriteDe(TipoAnimal.desde(animal));
     }
 
-    private String iconoDe(TipoAnimal tipo) {
-        return tipo == TipoAnimal.VACA ? "🐄" : "🐔";
+    private String spriteDe(TipoAnimal tipo) {
+        return tipo == TipoAnimal.VACA ? "vaca" : "gallina";
     }
 
-    private String iconoDe(TipoCultivo tipo) {
-        return tipo == TipoCultivo.MAIZ ? "🌽" : "🌾";
+    private String spriteDe(TipoCultivo tipo) {
+        return tipo == TipoCultivo.MAIZ ? "maiz" : "trigo";
     }
 
     /**

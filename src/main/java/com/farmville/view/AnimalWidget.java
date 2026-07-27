@@ -4,13 +4,14 @@ import org.uees.model.Animal;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 
 /**
  * Widget visual de un animal del corral.
  *
  * <p>Vista pura: no sabe si alimentar cuesta monedas ni cuando produce.
- * Muestra el icono y un chip de estado que le entrega el controlador,
+ * Muestra el sprite y un chip de estado que le entrega el controlador,
  * y avisa por callback cuando el usuario pulsa el animal.</p>
  */
 public final class AnimalWidget extends VBox {
@@ -25,26 +26,31 @@ public final class AnimalWidget extends VBox {
      */
     public enum Estado { HAMBRIENTA, PRODUCTO_LISTO }
 
-    private final Label iconoLabel;
+    private static final double LADO_SPRITE = 60;
+
+    private final ImageView sprite;
     private final Label estadoLabel;
     private final Label nombreLabel;
 
     private Runnable onAlimentarClicked;
 
     public AnimalWidget() {
-        iconoLabel = new Label("🐔");
-        iconoLabel.getStyleClass().add("animal-icon");
+        sprite = new ImageView();
+        sprite.setSmooth(false);
+        sprite.setPreserveRatio(true);
+        sprite.setFitWidth(LADO_SPRITE);
+        sprite.setFitHeight(LADO_SPRITE);
 
         nombreLabel = new Label();
         nombreLabel.getStyleClass().add("animal-name");
 
         estadoLabel = new Label("Hambrienta");
-        estadoLabel.getStyleClass().add("state-label");
+        estadoLabel.getStyleClass().add("state-chip");
 
-        setSpacing(4);
+        setSpacing(3);
         setAlignment(Pos.CENTER);
         getStyleClass().add("animal");
-        getChildren().setAll(iconoLabel, nombreLabel, estadoLabel);
+        getChildren().setAll(sprite, nombreLabel, estadoLabel);
 
         setOnMouseClicked(e -> {
             if (onAlimentarClicked != null) {
@@ -60,7 +66,7 @@ public final class AnimalWidget extends VBox {
      * @param estado estado visual ya calculado por el controlador.
      */
     public void actualizar(Animal animal, Estado estado) {
-        iconoLabel.setText(iconoDe(animal));
+        sprite.setImage(Sprites.imagen(spriteDe(animal)));
         nombreLabel.setText(animal.getNombre() == null ? "" : animal.getNombre());
 
         estadoLabel.getStyleClass().removeAll("st-hungry", "st-ready");
@@ -81,11 +87,11 @@ public final class AnimalWidget extends VBox {
         this.onAlimentarClicked = callback;
     }
 
-    /** El modelo de org.uees no tiene subclases, asi que el icono sale del nombre. */
-    private String iconoDe(Animal animal) {
+    /** El modelo de org.uees no tiene subclases: el sprite sale del nombre. */
+    private String spriteDe(Animal animal) {
         if (animal == null || animal.getNombre() == null) {
-            return "🐔";
+            return "gallina";
         }
-        return animal.getNombre().toLowerCase().startsWith("vaca") ? "🐄" : "🐔";
+        return animal.getNombre().toLowerCase().startsWith("vaca") ? "vaca" : "gallina";
     }
 }

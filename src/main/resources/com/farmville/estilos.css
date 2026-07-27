@@ -1,227 +1,281 @@
-/* ===== FarmVille - estilo Novela Visual ===== */
+/* =====================================================================
+   FarmVille - hoja de estilo
+   Paleta de granja calida: madera, pergamino, verdes apagados y oro.
+   Los marcos se construyen apilando fondos con -fx-background-insets,
+   para conseguir el borde grueso de dos tonos tipico del pixel art.
+   ===================================================================== */
 
 .root {
-    -fx-font-family: "Nunito", "Segoe UI", sans-serif;
+    -fx-font-family: "Segoe UI", "Nunito", sans-serif;
+
+    /* --- Madera --- */
+    ma-oscura:  #33200F;
+    ma-media:   #6B4226;
+    ma-clara:   #8A5A32;
+
+    /* --- Pergamino --- */
+    pe-clara:   #F6E7C6;
+    pe-media:   #E7D2A6;
+    pe-sombra:  #C9AC79;
+
+    /* --- Tinta --- */
+    ti-oscura:  #3B2415;
+    ti-clara:   #FBF3E0;
+
+    /* --- Oro --- */
+    or-medio:   #E0A93B;
+    or-claro:   #FBD87A;
 }
 
-/* ---- Escenario de fondo (dibujado con CSS) ---- */
+/* ---- Escenario de fondo ---- */
 
 .sky {
     -fx-background-color: linear-gradient(to bottom,
-        #6FBBE0 0%, #9AD4E8 40%, #FDEBC8 78%, #F8D9A0 100%);
+        #5FA8D3 0%, #86C5E2 32%, #C4E1EC 62%, #F5DCA9 86%, #EFC98A 100%);
 }
 
 .sun {
-    -fx-background-color: radial-gradient(center 50% 50%, radius 60%,
-        #FFF3B8 0%, #FFDF7A 60%, #FFCE52 100%);
+    -fx-background-color: radial-gradient(center 50% 50%, radius 62%,
+        #FFF6CF 0%, #FFE393 58%, #F7C95A 100%);
     -fx-background-radius: 999;
-    -fx-effect: dropshadow(gaussian, rgba(255,220,110,0.85), 46, 0.35, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(255,222,130,0.75), 52, 0.32, 0, 0);
 }
 
+/* La colina lejana va mas apagada y azulada (perspectiva atmosferica),
+   para que se despegue de la cercana en vez de fundirse con ella. */
 .hill-far {
-    -fx-background-color: linear-gradient(to bottom, #9FCB7B 0%, #7FAF5C 100%);
-    -fx-background-radius: 55% 45% 0 0;
-    -fx-opacity: 0.9;
+    -fx-background-color: linear-gradient(to bottom, #8FB884 0%, #6E9A6B 100%);
+    -fx-background-radius: 52% 48% 0 0;
+    -fx-opacity: 0.85;
 }
 
 .hill-near {
-    -fx-background-color: linear-gradient(to bottom, #7FAF5C 0%, #5E8B3F 70%, #517939 100%);
-    -fx-background-radius: 40% 60% 0 0;
+    -fx-background-color: linear-gradient(to bottom, #86B94F 0%, #5E8C36 55%, #46702F 100%);
+    -fx-background-radius: 42% 58% 0 0;
 }
 
 .night-overlay {
-    -fx-background-color: #0D1530;
+    -fx-background-color: #101A38;
 }
 
 /* ---- HUD superior ---- */
 
 .title-chip {
-    -fx-font-size: 18px;
+    -fx-font-size: 19px;
     -fx-font-weight: bold;
-    -fx-text-fill: #4A3428;
-    -fx-background-color: rgba(247,239,220,0.92);
-    -fx-background-radius: 999;
-    -fx-border-color: #4A3428;
-    -fx-border-radius: 999;
-    -fx-border-width: 2;
-    -fx-padding: 6 16 6 16;
-}
-
-.chip {
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #4A3428;
-    -fx-background-color: rgba(247,239,220,0.92);
-    -fx-background-radius: 999;
-    -fx-border-color: #4A3428;
-    -fx-border-radius: 999;
-    -fx-border-width: 2;
-    -fx-padding: 7 14 7 14;
-}
-
-/* ---- Menu de opciones (centro, estilo novela visual) ---- */
-
-.choice-btn {
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #F7EFDC;
-    -fx-background-color: rgba(38,27,18,0.82);
-    -fx-background-radius: 12;
-    -fx-border-color: rgba(232,185,74,0.65);
-    -fx-border-width: 2;
-    -fx-border-radius: 12;
-    -fx-padding: 11 26 11 26;
-    -fx-cursor: hand;
+    -fx-text-fill: ti-clara;
+    -fx-background-color: ma-oscura, ma-media,
+        linear-gradient(to bottom, ma-clara 0%, ma-media 55%, #5A3720 100%);
+    -fx-background-insets: 0, 3, 5;
+    -fx-background-radius: 10, 8, 6;
+    -fx-padding: 7 20 8 20;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0.2, 0, 3);
 }
 
+.chip {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: ti-oscura;
+    -fx-background-color: ma-oscura, pe-sombra,
+        linear-gradient(to bottom, pe-clara 0%, pe-media 100%);
+    -fx-background-insets: 0, 2, 4;
+    -fx-background-radius: 9, 7, 5;
+    -fx-padding: 5 14 6 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 8, 0.15, 0, 2);
+}
+
+.chip-coin {
+    -fx-min-width: 78;
+}
+
+/* ---- Botones de opcion ---- */
+
+.choice-btn {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: ti-clara;
+    -fx-background-color: ma-oscura, #7A4B2A,
+        linear-gradient(to bottom, #8A5A32 0%, #6B4226 52%, #573620 100%);
+    -fx-background-insets: 0, 2, 4;
+    -fx-background-radius: 11, 9, 7;
+    -fx-padding: 11 26 12 26;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.38), 11, 0.22, 0, 4);
+}
+
 .choice-btn:hover {
-    -fx-background-color: rgba(70,50,26,0.92);
-    -fx-border-color: #F0C24A;
-    -fx-text-fill: #FFE9AE;
-    -fx-translate-x: 4;
+    -fx-text-fill: #FFF0C4;
+    -fx-background-color: ma-oscura, or-medio,
+        linear-gradient(to bottom, #9C6838 0%, #7B4E2B 52%, #653F22 100%);
+    -fx-effect: dropshadow(gaussian, rgba(224,169,59,0.55), 15, 0.3, 0, 4);
 }
 
 .choice-btn:pressed {
-    -fx-background-color: rgba(240,194,74,0.35);
+    -fx-background-color: ma-oscura, #6A4123,
+        linear-gradient(to bottom, #5B3820 0%, #6B4226 100%);
+    -fx-translate-y: 2;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 6, 0.2, 0, 1);
 }
 
 .name-field {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #4A3428;
-    -fx-background-color: rgba(247,239,220,0.95);
-    -fx-background-radius: 10;
-    -fx-border-color: #E8B94A;
-    -fx-border-width: 2;
-    -fx-border-radius: 10;
+    -fx-text-fill: ti-oscura;
+    -fx-prompt-text-fill: #A08A62;
+    -fx-highlight-fill: or-medio;
+    -fx-background-color: ma-oscura, pe-sombra,
+        linear-gradient(to bottom, #FFF6E2 0%, pe-clara 100%);
+    -fx-background-insets: 0, 2, 4;
+    -fx-background-radius: 10, 8, 6;
     -fx-padding: 9 14 9 14;
     -fx-alignment: center;
+}
+
+.name-field:focused {
+    -fx-background-color: ma-oscura, or-medio,
+        linear-gradient(to bottom, #FFF6E2 0%, pe-clara 100%);
 }
 
 /* ---- Caja de dialogo inferior ---- */
 
 .vn-panel {
-    -fx-background-color: linear-gradient(to bottom,
-        rgba(59,42,30,0.94), rgba(40,27,18,0.96));
-    -fx-border-color: #E8B94A;
-    -fx-border-width: 3;
-    -fx-border-radius: 16;
-    -fx-background-radius: 16;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 18, 0.25, 0, 6);
+    /* Tablones horizontales: el degradado se repite cada 26px y termina
+       en dos tonos oscuros que hacen de junta entre tabla y tabla. */
+    -fx-background-color: linear-gradient(from 0px 0px to 0px 26px, repeat,
+        #7A4C2B 0%, #6B4226 42%, #603A21 84%, #472B18 92%, #33200F 100%);
+    -fx-background-radius: 14;
+    -fx-border-color: ma-oscura, or-medio;
+    -fx-border-width: 4, 2;
+    -fx-border-insets: 0, 4;
+    -fx-border-radius: 14, 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 20, 0.28, 0, 7);
 }
 
 .name-tag {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #2C1E15;
-    -fx-background-color: linear-gradient(to bottom, #F5D67A, #E8B94A);
-    -fx-background-radius: 8;
-    -fx-padding: 4 14 4 14;
+    -fx-text-fill: #2A1B10;
+    -fx-background-color: ma-oscura,
+        linear-gradient(to bottom, or-claro 0%, or-medio 100%);
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
+    -fx-padding: 4 16 5 16;
     -fx-translate-y: -26;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 6, 0.2, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 7, 0.2, 0, 2);
 }
 
 .vn-text {
-    -fx-font-size: 15px;
-    -fx-text-fill: #F7EFDC;
+    -fx-font-size: 15.5px;
+    -fx-text-fill: #F8EEDA;
     -fx-min-height: 58px;
-    -fx-line-spacing: 3px;
+    -fx-line-spacing: 4px;
     -fx-translate-y: -14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 3, 0.6, 0, 1);
 }
 
-/* ---- Tarjeta central de "ver estado" ---- */
+/* ---- Tarjeta central de estado ---- */
 
 .view-card {
-    -fx-background-color: rgba(38,27,18,0.78);
-    -fx-background-radius: 16;
-    -fx-border-color: rgba(232,185,74,0.5);
-    -fx-border-width: 2;
-    -fx-border-radius: 16;
-    -fx-padding: 14 20 18 20;
+    -fx-background-image: url("img/pergamino.png");
+    -fx-background-repeat: repeat;
+    -fx-background-radius: 14;
+    -fx-border-color: ma-oscura, ma-media;
+    -fx-border-width: 4, 2;
+    -fx-border-insets: 0, 4;
+    -fx-border-radius: 14, 10;
+    -fx-padding: 14 22 18 22;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.42), 16, 0.24, 0, 5);
 }
 
 .view-title {
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F0C24A;
+    -fx-text-fill: #7A4A1E;
+    -fx-padding: 2 0 2 0;
 }
 
 /* ---- Parcelas ---- */
 
 .plot {
     -fx-cursor: hand;
-    -fx-min-width: 92;
-    -fx-min-height: 92;
-    -fx-max-width: 92;
-    -fx-max-height: 92;
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-border-color: #4A3428;
-    -fx-border-width: 3;
+    -fx-min-width: 96;
+    -fx-min-height: 96;
+    -fx-max-width: 96;
+    -fx-max-height: 96;
+    -fx-background-image: url("img/tierra.png");
+    -fx-background-repeat: repeat;
+    -fx-background-radius: 8;
+    -fx-border-color: ma-oscura, #A97B48;
+    -fx-border-width: 3, 1;
+    -fx-border-insets: 0, 3;
+    -fx-border-radius: 8, 6;
+    -fx-padding: 4;
+}
+
+.plot:hover {
+    -fx-border-color: ma-oscura, or-medio;
 }
 
 .plot-num {
     -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-text-fill: #4A3428;
+    -fx-text-fill: #F0DFC0;
+    -fx-background-color: rgba(40,25,12,0.72);
+    -fx-background-radius: 5;
+    -fx-padding: 1 5 1 5;
+    -fx-translate-x: 5;
+    -fx-translate-y: 5;
 }
 
-.crop-icon {
-    -fx-font-size: 30px;
-}
-
-.state-label {
-    -fx-font-size: 10px;
+.plot-state {
+    -fx-font-size: 10.5px;
     -fx-font-weight: bold;
-    -fx-text-fill: #4A3428;
-}
-
-.plot-empty {
-    -fx-background-color: #A97B48;
+    -fx-text-fill: #F5E6C8;
+    -fx-background-color: rgba(40,25,12,0.62);
+    -fx-background-radius: 5;
+    -fx-padding: 1 7 2 7;
 }
 
 .plot-growing {
-    -fx-background-color: linear-gradient(to bottom, #DCEFC2, #C6DFA0);
+    -fx-effect: innershadow(gaussian, rgba(120,180,90,0.45), 16, 0.2, 0, 0);
 }
 
 .plot-ready {
-    -fx-background-color: linear-gradient(to bottom, #FCE7A0, #F6CF6E);
-    -fx-effect: dropshadow(gaussian, rgba(240,194,74,0.8), 14, 0.4, 0, 0);
+    -fx-border-color: #8A5A20, or-claro;
+    -fx-effect: dropshadow(gaussian, rgba(251,216,122,0.8), 16, 0.42, 0, 0);
 }
 
 /* ---- Animales ---- */
 
 .animal {
-    -fx-padding: 4;
+    -fx-padding: 6 10 6 10;
     -fx-cursor: hand;
+    -fx-background-radius: 10;
 }
 
-/* Si el sistema no tiene el emoji a color, cae a un glifo monocromo:
-   el relleno claro lo mantiene visible sobre la tarjeta oscura. */
-.animal-icon {
-    -fx-font-size: 40px;
-    -fx-text-fill: #F3E2C0;
+.animal:hover {
+    -fx-background-color: rgba(255,240,200,0.18);
 }
 
-/* Nombre del animal: va sobre la tarjeta oscura, por eso en claro. */
 .animal-name {
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F7EFDC;
+    -fx-text-fill: #6B4226;
 }
 
-.animal .state-label {
-    -fx-background-color: rgba(0,0,0,0.35);
+.state-chip {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
     -fx-background-radius: 6;
-    -fx-padding: 2 8 2 8;
+    -fx-padding: 2 8 3 8;
 }
-
 
 .st-hungry {
-    -fx-text-fill: #F3AE8E;
+    -fx-text-fill: #FBE6DC;
+    -fx-background-color: #B5563F;
 }
 
 .st-ready {
-    -fx-text-fill: #F0C24A;
+    -fx-text-fill: #3B2415;
+    -fx-background-color: or-claro;
 }
