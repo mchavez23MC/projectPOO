@@ -1,4 +1,4 @@
-package com.farmville.view;
+package org.uees.view;
 
 import org.uees.model.Animal;
 
