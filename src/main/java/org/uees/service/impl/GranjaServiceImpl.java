@@ -4,9 +4,7 @@ import org.uees.model.Animal;
 import org.uees.model.Cultivo;
 import org.uees.model.Granja;
 import org.uees.model.Parcela;
-import org.uees.service.CultivoService;
 import org.uees.service.GranjaService;
-import org.uees.service.ParcelaService;
 
 import java.util.List;
 
