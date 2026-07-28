@@ -14,6 +14,21 @@ public class Parcela {
         this.cultivo = null;
     }
 
+
+    public boolean tieneCultivo(){
+        return this.cultivo != null;
+    }
+
+    public Cultivo cosechar() {
+        if (this.tieneCultivo()){
+            Cultivo cosecha = this.cultivo;
+            this.cultivo = null;
+            return cosecha;
+        }
+        //IMPLEMENTAR UNA EXCEPCION CUSTOM
+        return null;
+    }
+
     public String getId() {
         return id;
     }
@@ -37,4 +52,6 @@ public class Parcela {
     public void setCultivo(Cultivo cultivo) {
         this.cultivo = cultivo;
     }
+
+
 }

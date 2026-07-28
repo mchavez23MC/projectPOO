@@ -12,6 +12,12 @@ public class Jugador {
         this.monedas = monedas;
     }
 
+    public void agregarMonedas(int cantidad){
+        if (cantidad > 0){
+            this.monedas += cantidad;
+        }
+    }
+
     public String getNombre() {
         return nombre;
     }

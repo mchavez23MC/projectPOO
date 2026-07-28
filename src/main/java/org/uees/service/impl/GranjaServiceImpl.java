@@ -4,30 +4,24 @@ import org.uees.model.Animal;
 import org.uees.model.Cultivo;
 import org.uees.model.Granja;
 import org.uees.model.Parcela;
-import org.uees.service.CultivoServices;
+import org.uees.service.CultivoService;
 import org.uees.service.GranjaService;
 import org.uees.service.ParcelaService;
 
 import java.util.List;
 
 public class GranjaServiceImpl implements GranjaService {
-    private final ParcelaService parcelaServi;
-    private final CultivoServices cultivoServi;
-
-    public GranjaServiceImpl(ParcelaService parcelaServi, CultivoServices cultivoServi) {
-        this.parcelaServi = parcelaServi;
-        this.cultivoServi = cultivoServi;
-    }
 
     @Override
     public void consecharParcelas(Granja granja) {
         for (Parcela parcela : granja.getParcelas().values()){
             // Solo cosechamos si la parcela tiene cultivo y está listo
-            if (parcelaServi.tieneCultivo(parcela) && cultivoServi.checkCosechar(parcela.getCultivo())) {
-                Cultivo cosechado = parcelaServi.cosecharCultivo(parcela);
+            if (parcela.tieneCultivo() && parcela.getCultivo().checkCosechar()) {
+                Cultivo cosechado = parcela.cosechar();
                 // Sumamos el precio del cultivo a las monedas del jugador
-                int monedasActuales = granja.getJugador().getMonedas();
-                granja.getJugador().setMonedas(monedasActuales + cosechado.getPrecio());
+                if(cosechado != null){
+                    granja.getJugador().agregarMonedas(cosechado.getPrecio());
+                }
             }
         }
     }
@@ -56,11 +50,11 @@ public class GranjaServiceImpl implements GranjaService {
     @Override
     public void avanzarTiempo(Granja granja, int dias) {
         granja.getTiempo().adelantarTiempo(dias);
-        List<Parcela> listParcelas = granja.getParcelas().values().stream().toList();
-        for(Parcela parcela: listParcelas){
+        // Avanza el tiempo por cada cultivo de cada parcela
+        for(Parcela parcela: granja.getParcelas().values()){
             // Solo avanzamos días si la parcela tiene un cultivo sembrado
-            if (parcelaServi.tieneCultivo(parcela)) {
-                cultivoServi.avanzarDia(parcela.getCultivo(), dias);
+            if (parcela.tieneCultivo()) {
+                parcela.getCultivo().avanzarDias(dias);
             }
         }
     }

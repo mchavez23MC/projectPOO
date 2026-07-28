@@ -16,6 +16,15 @@ public class Cultivo {
         this.precio = precio;
     }
 
+    public boolean checkCosechar(){
+        return this.getDiasTranscurridos() >= this.getDiasCosecha();
+    }
+    public void avanzarDias(int dias){
+        if(dias > 0){
+            this.diasTranscurridos += dias;
+        }
+    }
+
     public String getNombre() {
         return nombre;
     }
