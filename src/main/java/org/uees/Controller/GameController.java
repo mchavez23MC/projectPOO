@@ -18,15 +18,15 @@ import org.uees.model.Parcela;
 import org.uees.model.Producto;
 import org.uees.repository.adapter.JsonRepo;
 import org.uees.service.AnimalService;
-import org.uees.service.CultivoServices;
+import org.uees.service.CultivoService;
 import org.uees.service.GranjaService;
 import org.uees.service.JugadorService;
 import org.uees.service.ParcelaService;
 import org.uees.tiempo.Tiempo;
 
-import com.farmville.view.AnimalWidget;
-import com.farmville.view.MainView;
-import com.farmville.view.PlotWidget;
+import org.uees.view.AnimalWidget;
+import org.uees.view.MainView;
+import org.uees.view.PlotWidget;
 
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -55,7 +55,6 @@ public final class GameController {
      *               para las opciones de navegacion, que van sin icono.
      */
     private record Opcion(String texto, String sprite, Runnable accion) {
-
         /** Opcion sin icono. */
         Opcion(String texto, Runnable accion) {
             this(texto, null, accion);
@@ -66,7 +65,7 @@ public final class GameController {
     private final JugadorService jugadorServi;
     private final GranjaService granjaServi;
     private final ParcelaService parcelaServi;
-    private final CultivoServices cultivoServi;
+    private final CultivoService cultivoServi;
     private final AnimalService animalServi;
     private final JsonRepo repoJson;
 
@@ -77,7 +76,7 @@ public final class GameController {
                           JugadorService jugadorServi,
                           GranjaService granjaServi,
                           ParcelaService parcelaServi,
-                          CultivoServices cultivoServi,
+                          CultivoService cultivoServi,
                           AnimalService animalServi,
                           JsonRepo repoJson) {
         this.vista = vista;

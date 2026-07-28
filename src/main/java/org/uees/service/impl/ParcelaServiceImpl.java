@@ -35,14 +35,11 @@ public class ParcelaServiceImpl implements ParcelaService {
 
     @Override
     public Cultivo cosecharCultivo(Parcela parcela) {
-
         if (!tieneCultivo(parcela)) {
             return null;
         }
-
         Cultivo cultivoCosechado = parcela.getCultivo();
         parcela.setCultivo(null);
-
         return cultivoCosechado;
     }
 }

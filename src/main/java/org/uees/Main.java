@@ -1,15 +1,10 @@
 package org.uees;
 
-import com.farmville.App;
-
-public class Main {
-    public static void main(String[] args) {
-        App.main(args);
 import org.uees.Controller.GameController;
 import org.uees.config.Catalogo;
 import org.uees.repository.adapter.JsonRepo;
 import org.uees.service.AnimalService;
-import org.uees.service.CultivoServices;
+import org.uees.service.CultivoService;
 import org.uees.service.GranjaService;
 import org.uees.service.JugadorService;
 import org.uees.service.ParcelaService;
@@ -19,7 +14,7 @@ import org.uees.service.impl.GranjaServiceImpl;
 import org.uees.service.impl.JugadorServiceImpl;
 import org.uees.service.impl.ParcelaServiceImpl;
 
-import com.farmville.view.MainView;
+import org.uees.view.MainView;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -38,7 +33,7 @@ public class Main extends Application {
         // 1. Servicios del dominio (se inyectan por interfaz, no por clase concreta).
         JugadorService jugadorServi = new JugadorServiceImpl();
         ParcelaService parcelaServi = new ParcelaServiceImpl();
-        CultivoServices cultivoServi = new CultivoServiceImpl();
+        CultivoService cultivoServi = new CultivoServiceImpl();
         AnimalService animalServi = new AnimalServiceImpl();
         GranjaService granjaServi = new GranjaServiceImpl(parcelaServi, cultivoServi);
         JsonRepo repoJson = new JsonRepo(Catalogo.ARCHIVO_PARTIDA);
