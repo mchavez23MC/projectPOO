@@ -30,7 +30,7 @@ public class JugadorController {
         List<Parcela> listaParcela = granjaServi.obtenerParcelas(granja);
         for (Parcela parcela: listaParcela){
             if( parcela.getId().equalsIgnoreCase(idParcela)){
-                if (!parcelaServi.tieneCultivo(parcela)){
+                if (!parcela.tieneCultivo()){
                     parcelaServi.sembrarCultivo(cultivo, parcela);
                 }
                 return;
