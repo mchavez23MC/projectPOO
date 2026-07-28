@@ -4,12 +4,10 @@ import org.uees.Controller.GameController;
 import org.uees.config.Catalogo;
 import org.uees.repository.adapter.JsonRepo;
 import org.uees.service.AnimalService;
-import org.uees.service.CultivoService;
 import org.uees.service.GranjaService;
 import org.uees.service.JugadorService;
 import org.uees.service.ParcelaService;
 import org.uees.service.impl.AnimalServiceImpl;
-import org.uees.service.impl.CultivoServiceImpl;
 import org.uees.service.impl.GranjaServiceImpl;
 import org.uees.service.impl.JugadorServiceImpl;
 import org.uees.service.impl.ParcelaServiceImpl;
@@ -33,9 +31,8 @@ public class Main extends Application {
         // 1. Servicios del dominio (se inyectan por interfaz, no por clase concreta).
         JugadorService jugadorServi = new JugadorServiceImpl();
         ParcelaService parcelaServi = new ParcelaServiceImpl();
-        CultivoService cultivoServi = new CultivoServiceImpl();
         AnimalService animalServi = new AnimalServiceImpl();
-        GranjaService granjaServi = new GranjaServiceImpl(parcelaServi, cultivoServi);
+        GranjaService granjaServi = new GranjaServiceImpl();
         JsonRepo repoJson = new JsonRepo(Catalogo.ARCHIVO_PARTIDA);
 
         // 2. Vista pura.
@@ -43,7 +40,7 @@ public class Main extends Application {
 
         // 3. Controlador: vincula la vista con los servicios.
         GameController controlador = new GameController(
-                vista, jugadorServi, granjaServi, parcelaServi, cultivoServi, animalServi, repoJson);
+                vista, jugadorServi, granjaServi, parcelaServi, animalServi, repoJson);
 
         // 4. Escena.
         Scene escena = new Scene(vista, 960, 640);

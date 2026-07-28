@@ -18,7 +18,6 @@ import org.uees.model.Parcela;
 import org.uees.model.Producto;
 import org.uees.repository.adapter.JsonRepo;
 import org.uees.service.AnimalService;
-import org.uees.service.CultivoService;
 import org.uees.service.GranjaService;
 import org.uees.service.JugadorService;
 import org.uees.service.ParcelaService;
@@ -65,7 +64,6 @@ public final class GameController {
     private final JugadorService jugadorServi;
     private final GranjaService granjaServi;
     private final ParcelaService parcelaServi;
-    private final CultivoService cultivoServi;
     private final AnimalService animalServi;
     private final JsonRepo repoJson;
 
@@ -76,14 +74,12 @@ public final class GameController {
                           JugadorService jugadorServi,
                           GranjaService granjaServi,
                           ParcelaService parcelaServi,
-                          CultivoService cultivoServi,
                           AnimalService animalServi,
                           JsonRepo repoJson) {
         this.vista = vista;
         this.jugadorServi = jugadorServi;
         this.granjaServi = granjaServi;
         this.parcelaServi = parcelaServi;
-        this.cultivoServi = cultivoServi;
         this.animalServi = animalServi;
         this.repoJson = repoJson;
     }
@@ -165,7 +161,7 @@ public final class GameController {
         List<Opcion> ops = new ArrayList<>();
         for (int i = 0; i < parcelas.size(); i++) {
             Parcela parcela = parcelas.get(i);
-            if (!parcelaServi.tieneCultivo(parcela)) {
+            if (!parcela.tieneCultivo()) {
                 final int numero = i + 1;
                 ops.add(new Opcion("Parcela " + numero + " (vacia)", () -> elegirCultivo(parcela, numero)));
             }
@@ -193,7 +189,7 @@ public final class GameController {
     }
 
     private void sembrar(Parcela parcela, int numero, TipoCultivo tipo) {
-        if (parcelaServi.tieneCultivo(parcela)) {
+        if (parcela.tieneCultivo()) {
             mostrar("La parcela " + numero + " ya tiene un cultivo sembrado.",
                     new Opcion("Volver", this::menuCultivos));
             return;
@@ -239,7 +235,7 @@ public final class GameController {
     }
 
     private void cosechar(Parcela parcela, int numero) {
-        Cultivo cosechado = parcelaServi.cosecharCultivo(parcela);
+        Cultivo cosechado = parcela.cosechar();
         if (cosechado == null) {
             mostrar("La parcela " + numero + " esta vacia.", new Opcion("Volver", this::menuCultivos));
             return;
@@ -589,14 +585,14 @@ public final class GameController {
     }
 
     private boolean estaLista(Parcela parcela) {
-        return parcelaServi.tieneCultivo(parcela) && cultivoServi.checkCosechar(parcela.getCultivo());
+        return parcela.tieneCultivo() && parcela.getCultivo().checkCosechar();
     }
 
     private PlotWidget.Estado estadoDe(Parcela parcela) {
-        if (!parcelaServi.tieneCultivo(parcela)) {
+        if (!parcela.tieneCultivo()) {
             return PlotWidget.Estado.VACIA;
         }
-        return cultivoServi.checkCosechar(parcela.getCultivo())
+        return parcela.getCultivo().checkCosechar()
                 ? PlotWidget.Estado.LISTA
                 : PlotWidget.Estado.CRECIENDO;
     }
