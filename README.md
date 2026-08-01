@@ -39,3 +39,5 @@ Estructura de archivo json para la persistencia de datos:
     }
 }
 ```
+
+Mejoras:
