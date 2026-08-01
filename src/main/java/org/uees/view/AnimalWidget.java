@@ -32,7 +32,7 @@ public final class AnimalWidget extends VBox {
     private final Label estadoLabel;
     private final Label nombreLabel;
 
-    private Runnable onAlimentarClicked;
+    private Runnable onClicked;
 
     public AnimalWidget() {
         sprite = new ImageView();
@@ -53,8 +53,8 @@ public final class AnimalWidget extends VBox {
         getChildren().setAll(sprite, nombreLabel, estadoLabel);
 
         setOnMouseClicked(e -> {
-            if (onAlimentarClicked != null) {
-                onAlimentarClicked.run();
+            if (onClicked != null) {
+                onClicked.run();
             }
         });
     }
@@ -82,9 +82,9 @@ public final class AnimalWidget extends VBox {
         }
     }
 
-    /** Registra la accion a ejecutar cuando se pulsa el animal. */
-    public void setOnAlimentarClicked(Runnable callback) {
-        this.onAlimentarClicked = callback;
+    /** Registra la accion a ejecutar cuando se pulsa el animal, sea cual sea su estado. */
+    public void setOnAnimalClicked(Runnable callback) {
+        this.onClicked = callback;
     }
 
     /** El modelo de org.uees no tiene subclases: el sprite sale del nombre. */

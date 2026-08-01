@@ -1,6 +1,10 @@
 package org.uees.model;
 
-public class Parcela {
+import java.io.Serializable;
+
+public class Parcela implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String id;
     private int precio;
     private Cultivo cultivo;

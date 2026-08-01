@@ -331,6 +331,42 @@ public final class MainView extends StackPane {
         animarEntrada(choicesBox);
     }
 
+    /**
+     * Pide una cantidad entera, acotada entre {@code minimo} y {@code maximo}.
+     *
+     * @param minimo      valor mas bajo permitido.
+     * @param maximo      valor mas alto permitido.
+     * @param textoBoton  etiqueta del boton de confirmacion.
+     * @param onConfirmar recibe la cantidad ya acotada al rango.
+     */
+    public void pedirCantidad(int minimo, int maximo, String textoBoton, Consumer<Integer> onConfirmar) {
+        ocultarVistaCentral();
+
+        TextField campo = new TextField(String.valueOf(minimo));
+        campo.getStyleClass().add("name-field");
+        campo.setMaxWidth(300);
+
+        Button confirmar = new Button(textoBoton);
+        confirmar.getStyleClass().add("choice-btn");
+        confirmar.setMaxWidth(Double.MAX_VALUE);
+        confirmar.setOnAction(e -> {
+            int cantidad;
+            try {
+                cantidad = Integer.parseInt(campo.getText().trim());
+            } catch (NumberFormatException ex) {
+                cantidad = minimo;
+            }
+            cantidad = Math.max(minimo, Math.min(maximo, cantidad));
+            if (onConfirmar != null) {
+                onConfirmar.accept(cantidad);
+            }
+        });
+        campo.setOnAction(confirmar.getOnAction()::handle);
+
+        choicesBox.getChildren().setAll(campo, confirmar);
+        animarEntrada(choicesBox);
+    }
+
     /** Muestra la tarjeta central con el contenido indicado (parcelas, corral...). */
     public void mostrarVistaCentral(List<Node> contenido) {
         vistaBox.getChildren().setAll(contenido);

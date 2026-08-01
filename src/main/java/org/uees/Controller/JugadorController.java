@@ -82,7 +82,7 @@ public class JugadorController {
         repoJson.save(granja);
     }
 
-    public Granja cargarPartida() throws IOException {
+    public Granja cargarPartida() throws IOException, ClassNotFoundException {
         return repoJson.load();
     }
 }

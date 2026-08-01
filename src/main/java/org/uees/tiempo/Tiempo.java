@@ -1,6 +1,10 @@
 package org.uees.tiempo;
 
-public class Tiempo {
+import java.io.Serializable;
+
+public class Tiempo implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private int dias;
 
     public Tiempo(int dias) {

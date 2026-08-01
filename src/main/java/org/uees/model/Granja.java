@@ -2,9 +2,12 @@ package org.uees.model;
 
 import org.uees.tiempo.Tiempo;
 
+import java.io.Serializable;
 import java.util.Map;
 
-public class Granja {
+public class Granja implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private Jugador jugador;
     private Map<String, Parcela> parcelas;

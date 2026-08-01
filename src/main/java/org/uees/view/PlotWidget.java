@@ -1,7 +1,5 @@
 package org.uees.view;
 
-import java.util.function.Consumer;
-
 import org.uees.model.Cultivo;
 import org.uees.model.Parcela;
 
@@ -32,8 +30,7 @@ public final class PlotWidget extends StackPane {
     private final VBox contenido;
 
     private Estado estado = Estado.VACIA;
-    private Consumer<PlotWidget> onSembrarClicked;
-    private Runnable onCosecharClicked;
+    private Runnable onClicked;
 
     /**
      * @param numero posicion de la parcela en la granja, empezando en 1.
@@ -58,7 +55,11 @@ public final class PlotWidget extends StackPane {
         getStyleClass().addAll("plot", "plot-empty");
         getChildren().setAll(contenido, numLabel);
 
-        setOnMouseClicked(e -> dispararAccion());
+        setOnMouseClicked(e -> {
+            if (onClicked != null) {
+                onClicked.run();
+            }
+        });
     }
 
     /**
@@ -96,23 +97,9 @@ public final class PlotWidget extends StackPane {
         getStyleClass().add(claseDe(estado));
     }
 
-    /** Registra la accion a ejecutar cuando se pulsa una parcela vacia. */
-    public void setOnSembrarClicked(Consumer<PlotWidget> callback) {
-        this.onSembrarClicked = callback;
-    }
-
-    /** Registra la accion a ejecutar cuando se pulsa una parcela lista. */
-    public void setOnCosecharClicked(Runnable callback) {
-        this.onCosecharClicked = callback;
-    }
-
-    /** Propaga el clic al callback que corresponda segun el estado pintado. */
-    private void dispararAccion() {
-        if (estado == Estado.VACIA && onSembrarClicked != null) {
-            onSembrarClicked.accept(this);
-        } else if (estado == Estado.LISTA && onCosecharClicked != null) {
-            onCosecharClicked.run();
-        }
+    /** Registra la accion a ejecutar cuando se pulsa la parcela, sea cual sea su estado. */
+    public void setOnParcelaClicked(Runnable callback) {
+        this.onClicked = callback;
     }
 
     /** El modelo de org.uees no tiene subclases: el sprite sale del nombre. */

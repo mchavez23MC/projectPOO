@@ -1,6 +1,10 @@
 package org.uees.model;
 
-public class Animal {
+import java.io.Serializable;
+
+public class Animal implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private Producto producto;
     private boolean alimentado;

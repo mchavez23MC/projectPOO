@@ -1,6 +1,10 @@
 package org.uees.model;
 
-public class Cultivo {
+import java.io.Serializable;
+
+public class Cultivo implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private String nombre;
     private int diasCosecha;
     private int diasTranscurridos;
