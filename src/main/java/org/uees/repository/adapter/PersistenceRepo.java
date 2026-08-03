@@ -11,10 +11,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class JsonRepo {
+public class PersistenceRepo {
     private final Path path;
 
-    public JsonRepo(String path) {
+    public PersistenceRepo(String path) {
         this.path = Paths.get(path);
     }
 

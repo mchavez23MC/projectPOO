@@ -2,7 +2,7 @@ package org.uees;
 
 import org.uees.Controller.GameController;
 import org.uees.config.Catalogo;
-import org.uees.repository.adapter.JsonRepo;
+import org.uees.repository.adapter.PersistenceRepo;
 import org.uees.service.AnimalService;
 import org.uees.service.GranjaService;
 import org.uees.service.JugadorService;
@@ -33,7 +33,7 @@ public class Main extends Application {
         ParcelaService parcelaServi = new ParcelaServiceImpl();
         AnimalService animalServi = new AnimalServiceImpl();
         GranjaService granjaServi = new GranjaServiceImpl();
-        JsonRepo repoJson = new JsonRepo(Catalogo.ARCHIVO_PARTIDA);
+        PersistenceRepo repoJson = new PersistenceRepo(Catalogo.ARCHIVO_PARTIDA);
 
         // 2. Vista pura.
         MainView vista = new MainView();

@@ -14,7 +14,7 @@ import org.uees.model.Granja;
 import org.uees.model.Jugador;
 import org.uees.model.Parcela;
 import org.uees.model.Producto;
-import org.uees.repository.adapter.JsonRepo;
+import org.uees.repository.adapter.PersistenceRepo;
 import org.uees.service.AnimalService;
 import org.uees.service.GranjaService;
 import org.uees.service.JugadorService;
@@ -63,7 +63,7 @@ public final class GameController {
     private final GranjaService granjaServi;
     private final ParcelaService parcelaServi;
     private final AnimalService animalServi;
-    private final JsonRepo repoJson;
+    private final PersistenceRepo repoJson;
 
     private Granja granja;
     private int contadorAnimales = 0;
@@ -73,7 +73,7 @@ public final class GameController {
                           GranjaService granjaServi,
                           ParcelaService parcelaServi,
                           AnimalService animalServi,
-                          JsonRepo repoJson) {
+                          PersistenceRepo repoJson) {
         this.vista = vista;
         this.jugadorServi = jugadorServi;
         this.granjaServi = granjaServi;

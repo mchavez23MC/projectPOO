@@ -1,4 +1,5 @@
 CLAUDE.md
+partida.dat
 /src/java/org/uees/MainTest.java
 target/
 !.mvn/wrapper/maven-wrapper.jar

@@ -7,7 +7,7 @@ El proyecto "ProjectPOOFinal" es un simulador de granja desarrollado en Java uti
 El proyecto está estructurado en los siguientes paquetes principales (`org.uees`):
 - `Controller`: Contiene la lógica de control del juego (`GameController`), que vincula la vista con los servicios del dominio.
 - `model`: Define las entidades del dominio (Granja, Jugador, Parcela, Cultivo, Animal).
-- `repository`: Contiene las clases de persistencia, específicamente `JsonRepo` que utiliza la librería GSON para guardar y cargar las partidas.
+- `repository`: Contiene las clases de persistencia, específicamente `PersistenceRepo` que utiliza la librería GSON para guardar y cargar las partidas.
 - `service`: Contiene las interfaces y sus implementaciones para la lógica de negocio (`JugadorService`, `GranjaService`, `ParcelaService`, `AnimalService`).
 - `view`: Contiene las vistas en JavaFX (`MainView`) que renderizan la interfaz del juego y manejan los eventos visuales.
 - `config`: Contiene configuraciones globales del juego (como `Catalogo`).
