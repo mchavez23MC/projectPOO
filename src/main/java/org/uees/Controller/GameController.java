@@ -8,6 +8,7 @@ import java.util.List;
 import org.uees.config.Catalogo;
 import org.uees.config.TipoAnimal;
 import org.uees.config.TipoCultivo;
+import org.uees.exception.JuegoException;
 import org.uees.model.Animal;
 import org.uees.model.Cultivo;
 import org.uees.model.Granja;
@@ -38,10 +39,14 @@ import javafx.scene.layout.FlowPane;
  * de estas decisiones.</p>
  *
  * <p><b>Nota:</b> algunas reglas de negocio se resuelven en este controlador
- * porque los servicios actuales todavia no las cubren (cobrar el precio de
- * una parcela o un animal, validar que el saldo alcance, y construir el texto
- * de estado de la granja). Cuando esas reglas bajen a la capa de servicios,
+ * porque los servicios actuales todavia no las cubren (construir el texto
+ * de estado de la granja). Cuando esa regla baje a la capa de servicios,
  * este controlador debe limitarse a delegar.</p>
+ *
+ * <p>Las reglas que si viven en los servicios (limite de parcelas/animales,
+ * saldo insuficiente, parcela ocupada) se comunican lanzando subclases de
+ * {@link JuegoException}; este controlador las atrapa y las muestra en rojo
+ * via {@link MainView#mostrarMensajeError(String)}.</p>
  */
 public final class GameController {
 
@@ -161,6 +166,7 @@ public final class GameController {
                 new Opcion("Ir al mercado", this::menuMercado),
                 new Opcion("Ver la granja", this::verGranja),
                 new Opcion("Guardar / Cargar partida", this::menuPartida),
+                new Opcion("Avanzar varios dias", this::elegirDiasAvanzar),
                 new Opcion("Terminar el dia", this::terminarDia));
     }
 
@@ -213,21 +219,14 @@ public final class GameController {
     }
 
     private void sembrar(Parcela parcela, int numero, TipoCultivo tipo) {
-        if (parcela.tieneCultivo()) {
-            mostrar("La parcela " + numero + " ya tiene un cultivo sembrado.",
-                    new Opcion("Volver", this::verParcelas));
-            return;
-        }
-        if (!cobrar(tipo.getCostoSemilla())) {
-            mostrar("Cuentas tus monedas: la semilla cuesta " + tipo.getCostoSemilla()
-                    + " y solo tienes " + jugadorServi.obtenerMonedas(granja.getJugador())
-                    + ". El bolsillo manda en el campo...",
-                    new Opcion("Volver", this::verParcelas));
-            return;
-        }
-
         Cultivo cultivo = tipo.crear();
-        parcelaServi.sembrarCultivo(cultivo, parcela);
+        try {
+            jugadorServi.quitarMonedas(tipo.getCostoSemilla(), granja.getJugador());
+            parcelaServi.sembrarCultivo(cultivo, parcela);
+        } catch (JuegoException ex) {
+            mostrarError(ex.getMessage(), new Opcion("Volver", this::verParcelas));
+            return;
+        }
         refrescarHud();
         mostrarParcelas("Siembras " + cultivo.getNombre().toLowerCase() + " en la parcela " + numero
                 + " y riegas la tierra con cuidado. En " + cultivo.getDiasCosecha() + " dias estara listo.");
@@ -337,15 +336,15 @@ public final class GameController {
 
     private void comprarParcelas(int cantidad) {
         int costoTotal = Catalogo.COSTO_PARCELA * cantidad;
-        if (!cobrar(costoTotal)) {
-            mostrar("\"Con " + jugadorServi.obtenerMonedas(granja.getJugador()) + " monedas no alcanza, "
-                    + cantidad + " parcela(s) cuestan " + costoTotal + ".\" El vendedor niega con la cabeza.",
-                    new Opcion("Volver al mercado", this::menuMercado));
+        try {
+            jugadorServi.quitarMonedas(costoTotal, granja.getJugador());
+            for (int i = 0; i < cantidad; i++) {
+                List<Parcela> parcelas = granjaServi.obtenerParcelas(granja);
+                granjaServi.agregarParcela(granja, new Parcela("P" + (parcelas.size() + 1), Catalogo.COSTO_PARCELA));
+            }
+        } catch (JuegoException ex) {
+            mostrarError(ex.getMessage(), new Opcion("Volver al mercado", this::menuMercado));
             return;
-        }
-        for (int i = 0; i < cantidad; i++) {
-            List<Parcela> parcelas = granjaServi.obtenerParcelas(granja);
-            granjaServi.agregarParcela(granja, new Parcela("P" + (parcelas.size() + 1), Catalogo.COSTO_PARCELA));
         }
         refrescarHud();
         mostrar("Firmas la escritura y el terreno es tuyo. Tu granja se extiende un poco mas: "
@@ -369,15 +368,14 @@ public final class GameController {
 
     private void comprarAnimales(TipoAnimal tipo, int cantidad) {
         int costoTotal = tipo.getCosto() * cantidad;
-        if (!cobrar(costoTotal)) {
-            mostrar("\"Con " + jugadorServi.obtenerMonedas(granja.getJugador()) + " monedas no alcanza, "
-                    + cantidad + " " + tipo.getNombre().toLowerCase() + "(s) cuestan " + costoTotal + ".\" "
-                    + "El vendedor niega con la cabeza.",
-                    new Opcion("Volver al mercado", this::menuMercado));
+        try {
+            jugadorServi.quitarMonedas(costoTotal, granja.getJugador());
+            for (int i = 0; i < cantidad; i++) {
+                granjaServi.agregarAnimal(granja, crearAnimal(tipo));
+            }
+        } catch (JuegoException ex) {
+            mostrarError(ex.getMessage(), new Opcion("Volver al mercado", this::menuMercado));
             return;
-        }
-        for (int i = 0; i < cantidad; i++) {
-            granjaServi.agregarAnimal(granja, crearAnimal(tipo));
         }
         refrescarHud();
         mostrar(cantidad + " " + tipo.getNombre().toLowerCase() + "(s) nuevo(s) te siguen de vuelta a la granja. "
@@ -464,6 +462,30 @@ public final class GameController {
         pantallaBienvenida();
     }
 
+    /**
+     * Pide cuantos dias avanzar (1 a {@link Catalogo#MAX_DIAS_AVANCE}) con un
+     * campo de texto validado: la vista rechaza letras y valores fuera de rango.
+     */
+    private void elegirDiasAvanzar() {
+        vista.ocultarVistaCentral();
+        vista.mostrarMensajeNarrador("Cuantos dias quieres dejar pasar de golpe? "
+                + "Escribe un numero entre 1 y " + Catalogo.MAX_DIAS_AVANCE + ".");
+        vista.pedirCantidadValidada(1, Catalogo.MAX_DIAS_AVANCE, "Avanzar", this::avanzarVariosDias);
+    }
+
+    private void avanzarVariosDias(int dias) {
+        vista.limpiarOpciones();
+        vista.ocultarVistaCentral();
+        vista.mostrarMensajeNarrador("El tiempo corre en la granja... dejas pasar " + dias + " dia(s).");
+        vista.reproducirTransicionNoche(() -> {
+            granjaServi.avanzarTiempo(granja, dias);
+            refrescarHud();
+            menuPrincipal("Amanece el dia " + granja.getTiempo().getDias()
+                    + ". Pasaron " + dias + " dia(s) y los cultivos crecieron durante ese tiempo. "
+                    + "Que quieres hacer hoy?");
+        });
+    }
+
     private void terminarDia() {
         vista.limpiarOpciones();
         vista.ocultarVistaCentral();
@@ -488,6 +510,16 @@ public final class GameController {
     private void mostrar(String texto, List<Opcion> ops) {
         vista.mostrarMensajeNarrador(texto);
         opciones(ops);
+    }
+
+    /**
+     * Igual que {@link #mostrar(String, Opcion...)}, pero para cuando una
+     * {@link JuegoException} interrumpe una accion: el mensaje se pinta en
+     * rojo para que quede claro que algo salio mal.
+     */
+    private void mostrarError(String texto, Opcion... ops) {
+        vista.mostrarMensajeError(texto);
+        opciones(List.of(ops));
     }
 
     private void opciones(Opcion... ops) {
@@ -558,24 +590,8 @@ public final class GameController {
     }
 
     // ------------------------------------------------------------------
-    // Reglas que todavia no cubren los servicios
+    // Helpers de estado (parcela/animal) para los widgets
     // ------------------------------------------------------------------
-
-    /**
-     * Descuenta monedas validando que el saldo alcance.
-     *
-     * <p>{@code JugadorService.quitarMonedas} no valida y deja el saldo en
-     * negativo, asi que la comprobacion se hace aqui.</p>
-     *
-     * @return {@code true} si se pudo cobrar.
-     */
-    private boolean cobrar(int monto) {
-        if (jugadorServi.obtenerMonedas(granja.getJugador()) < monto) {
-            return false;
-        }
-        jugadorServi.quitarMonedas(monto, granja.getJugador());
-        return true;
-    }
 
     private boolean estaLista(Parcela parcela) {
         return parcela.tieneCultivo() && parcela.getCultivo().checkCosechar();

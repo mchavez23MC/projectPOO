@@ -1,5 +1,7 @@
 package org.uees.service.impl;
 
+import org.uees.config.Catalogo;
+import org.uees.exception.LimiteExcedidoException;
 import org.uees.model.Animal;
 import org.uees.model.Cultivo;
 import org.uees.model.Granja;
@@ -26,6 +28,9 @@ public class GranjaServiceImpl implements GranjaService {
 
     @Override
     public void agregarAnimal(Granja granja, Animal animal) {
+        if (granja.getAnimales().size() >= Catalogo.MAX_ANIMALES) {
+            throw new LimiteExcedidoException("animales", Catalogo.MAX_ANIMALES);
+        }
         granja.agregarAnimal(animal);
     }
 
@@ -42,6 +47,9 @@ public class GranjaServiceImpl implements GranjaService {
 
     @Override
     public void agregarParcela(Granja granja, Parcela parcela) {
+        if (granja.getParcelas().size() >= Catalogo.MAX_PARCELAS) {
+            throw new LimiteExcedidoException("parcelas", Catalogo.MAX_PARCELAS);
+        }
         granja.agregarParcela(parcela);
     }
 

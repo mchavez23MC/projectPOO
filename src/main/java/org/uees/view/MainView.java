@@ -12,6 +12,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -239,6 +240,7 @@ public final class MainView extends StackPane {
 
     /** Escribe la narracion con efecto maquina de escribir. */
     public void mostrarMensajeNarrador(String texto) {
+        dialogLabel.getStyleClass().remove("vn-text-error");
         if (maquinaEscribir != null) {
             maquinaEscribir.stop();
         }
@@ -254,6 +256,16 @@ public final class MainView extends StackPane {
         }));
         maquinaEscribir.setCycleCount(textoCompleto.length());
         maquinaEscribir.play();
+    }
+
+    /**
+     * Escribe un mensaje de error (excepcion de negocio atrapada en el
+     * controlador) con el mismo efecto de maquina de escribir, pero en rojo,
+     * para que se note que algo salio mal.
+     */
+    public void mostrarMensajeError(String texto) {
+        mostrarMensajeNarrador(texto);
+        dialogLabel.getStyleClass().add("vn-text-error");
     }
 
     /**
@@ -365,6 +377,83 @@ public final class MainView extends StackPane {
 
         choicesBox.getChildren().setAll(campo, confirmar);
         animarEntrada(choicesBox);
+    }
+
+    /**
+     * Pide una cantidad entera con validacion estricta: no acota en silencio,
+     * sino que rechaza la entrada invalida y muestra el motivo bajo el campo.
+     *
+     * <p>Se protege en dos frentes: un {@link TextFormatter} que impide teclear
+     * cualquier cosa que no sean digitos (nada de letras, espacios ni signos),
+     * y una comprobacion al confirmar que exige un entero dentro de
+     * {@code [minimo, maximo]}. El callback solo se dispara con un valor valido.</p>
+     *
+     * @param minimo      valor mas bajo permitido (inclusive).
+     * @param maximo      valor mas alto permitido (inclusive).
+     * @param textoBoton  etiqueta del boton de confirmacion.
+     * @param onConfirmar recibe la cantidad ya validada.
+     */
+    public void pedirCantidadValidada(int minimo, int maximo, String textoBoton, Consumer<Integer> onConfirmar) {
+        ocultarVistaCentral();
+
+        TextField campo = new TextField();
+        campo.getStyleClass().add("name-field");
+        campo.setMaxWidth(300);
+        campo.setPromptText("Numero entre " + minimo + " y " + maximo);
+
+        // Primera barrera: el formateador solo deja escribir digitos (o campo vacio),
+        // asi que las letras y los simbolos ni siquiera llegan al texto.
+        campo.setTextFormatter(new TextFormatter<>(cambio ->
+                cambio.getControlNewText().matches("\\d*") ? cambio : null));
+
+        Label error = new Label();
+        error.getStyleClass().add("input-error");
+        error.setWrapText(true);
+        error.setMaxWidth(300);
+        error.setVisible(false);
+        error.setManaged(false);
+
+        Button confirmar = new Button(textoBoton);
+        confirmar.getStyleClass().add("choice-btn");
+        confirmar.setMaxWidth(Double.MAX_VALUE);
+        confirmar.setOnAction(e -> {
+            String entrada = campo.getText() == null ? "" : campo.getText().trim();
+            int cantidad;
+            try {
+                // Segunda barrera: aunque el campo ya filtra, validamos de nuevo
+                // por si llega vacio o con un numero demasiado grande para un int.
+                if (entrada.isEmpty()) {
+                    throw new NumberFormatException("campo vacio");
+                }
+                cantidad = Integer.parseInt(entrada);
+            } catch (NumberFormatException ex) {
+                mostrarError(error, "Escribe un numero entero valido (solo digitos), sin letras ni simbolos.");
+                return;
+            }
+            if (cantidad < minimo || cantidad > maximo) {
+                mostrarError(error, "El valor debe estar entre " + minimo + " y " + maximo + ".");
+                return;
+            }
+            ocultarError(error);
+            if (onConfirmar != null) {
+                onConfirmar.accept(cantidad);
+            }
+        });
+        campo.setOnAction(confirmar.getOnAction()::handle);
+
+        choicesBox.getChildren().setAll(campo, error, confirmar);
+        animarEntrada(choicesBox);
+    }
+
+    private void mostrarError(Label error, String mensaje) {
+        error.setText(mensaje);
+        error.setVisible(true);
+        error.setManaged(true);
+    }
+
+    private void ocultarError(Label error) {
+        error.setVisible(false);
+        error.setManaged(false);
     }
 
     /** Muestra la tarjeta central con el contenido indicado (parcelas, corral...). */

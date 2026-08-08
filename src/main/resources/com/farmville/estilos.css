@@ -144,6 +144,20 @@
         linear-gradient(to bottom, #FFF6E2 0%, pe-clara 100%);
 }
 
+/* Aviso de validacion bajo un campo de entrada. */
+.input-error {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #C0392B;
+    -fx-background-color: rgba(255, 228, 225, 0.92);
+    -fx-background-radius: 8;
+    -fx-border-color: #C0392B;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-padding: 6 12 6 12;
+    -fx-alignment: center;
+}
+
 /* ---- Caja de dialogo inferior ---- */
 
 .vn-panel {
@@ -179,6 +193,12 @@
     -fx-line-spacing: 4px;
     -fx-translate-y: -14;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 3, 0.6, 0, 1);
+}
+
+/* Mensaje de error (excepcion de negocio): mismo texto narrador, en rojo. */
+.vn-text-error {
+    -fx-text-fill: #FF6B5B;
+    -fx-font-weight: bold;
 }
 
 /* ---- Tarjeta central de estado ---- */
