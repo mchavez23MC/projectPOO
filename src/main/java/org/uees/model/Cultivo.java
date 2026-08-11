@@ -2,13 +2,21 @@ package org.uees.model;
 
 import java.io.Serializable;
 
-public class Cultivo implements Serializable {
+/**
+ * Cultivo sembrado en una {@link Parcela}.
+ *
+ * <p>El estado y el ciclo de crecimiento ({@link #checkCosechar()},
+ * {@link #avanzarDias(int)}) son comunes a todo cultivo; lo que cambia
+ * segun el tipo es como se calcula la ganancia al cosechar y que sprite
+ * usa, asi que esos dos quedan abstractos.</p>
+ */
+public abstract class Cultivo implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private String nombre;
-    private int diasCosecha;
-    private int diasTranscurridos;
-    private int precio;
+    protected String nombre;
+    protected int diasCosecha;
+    protected int diasTranscurridos;
+    protected int precio;
 
     public Cultivo() {
     }
@@ -29,6 +37,12 @@ public class Cultivo implements Serializable {
             this.diasTranscurridos += dias;
         }
     }
+
+    /** Ganancia al cosechar este cultivo; cada subclase decide como se calcula. */
+    public abstract int calcularGanancia();
+
+    /** Nombre del sprite a usar para dibujar este cultivo. */
+    public abstract String getSprite();
 
     public String getNombre() {
         return nombre;

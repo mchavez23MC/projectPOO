@@ -11,7 +11,7 @@ public final class Catalogo {
     public static final int MONEDAS_INICIALES = 100;
 
     /** Precio de una parcela en el mercado. */
-    public static final int COSTO_PARCELA = 40;
+    public static final int COSTO_PARCELA = 60;
 
     /** Tope de parcelas que caben en una granja. */
     public static final int MAX_PARCELAS = 6;

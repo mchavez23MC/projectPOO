@@ -10,20 +10,12 @@ public class AnimalServiceImpl implements AnimalService {
 
     @Override
     public void alimentarAnimal(Animal animal) {
-        animal.setAlimentado(true);
+        animal.alimentar();
     }
 
     @Override
     public Producto recolectarProducto(Animal animal) {
-        if(animal.isAlimentado()){
-            Producto producto= animal.getProducto();
-            if(producto != null){
-                animal.setProducto(null);
-                return producto;
-            }
-        }
-        return null;
+        return animal.recolectar();
     }
-
 
 }

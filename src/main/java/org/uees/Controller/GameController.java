@@ -212,7 +212,7 @@ public final class GameController {
             ops.add(new Opcion(tipo.getNombre()
                     + "   (semilla: " + tipo.getCostoSemilla() + " monedas, "
                     + tipo.getDiasCosecha() + " dias)",
-                    spriteDe(tipo), () -> sembrar(parcela, numero, tipo)));
+                    tipo.crear().getSprite(), () -> sembrar(parcela, numero, tipo)));
         }
         ops.add(new Opcion("Volver", () -> elegirAccionParcela(parcela, numero)));
         mostrar("Sacas tu bolsa de semillas. Que quieres sembrar en la parcela " + numero + "?", ops);
@@ -238,7 +238,7 @@ public final class GameController {
             mostrar("La parcela " + numero + " esta vacia.", new Opcion("Volver", this::verParcelas));
             return;
         }
-        int ganancia = cosechado.getPrecio();
+        int ganancia = cosechado.calcularGanancia();
         jugadorServi.darMonedas(ganancia, granja.getJugador());
         refrescarHud();
         mostrarParcelas("Cosechas el " + cosechado.getNombre().toLowerCase() + " de la parcela " + numero
@@ -279,7 +279,7 @@ public final class GameController {
         animalServi.alimentarAnimal(animal);
         refrescarHud();
         mostrarCorral("Alimentas a tu " + animal.getNombre().toLowerCase() + ". "
-                + (TipoAnimal.desde(animal) == TipoAnimal.VACA ? "Muge agradecida." : "Cacarea contenta.")
+                + animal.sonido()
                 + " Ya puedes recolectar su producto.");
     }
 
@@ -290,11 +290,6 @@ public final class GameController {
                     + "... todavia no tiene nada listo.");
             return;
         }
-        // El servicio deja el animal sin producto: le devolvemos uno nuevo
-        // y lo marcamos hambriento para que pueda volver a producir.
-        animal.setProducto(TipoAnimal.desde(animal).crearProducto());
-        animal.setAlimentado(false);
-
         jugadorServi.darMonedas(producto.getPrecioVenta(), granja.getJugador());
         refrescarHud();
         mostrarCorral("Recolectas " + producto.getNombre().toLowerCase() + " de tu "
@@ -314,7 +309,7 @@ public final class GameController {
         for (TipoAnimal tipo : TipoAnimal.values()) {
             ops.add(new Opcion("Comprar " + tipo.getNombre().toLowerCase()
                     + "   (" + tipo.getCosto() + " monedas)",
-                    spriteDe(tipo), () -> elegirCantidadAnimales(tipo)));
+                    tipo.crear(0).getSprite(), () -> elegirCantidadAnimales(tipo)));
         }
         ops.add(new Opcion("Volver",
                 () -> menuPrincipal("Regresas del mercado. Que mas quieres hacer?")));
@@ -620,18 +615,6 @@ public final class GameController {
     private Animal crearAnimal(TipoAnimal tipo) {
         contadorAnimales++;
         return tipo.crear(contadorAnimales);
-    }
-
-    private String spriteDe(Animal animal) {
-        return spriteDe(TipoAnimal.desde(animal));
-    }
-
-    private String spriteDe(TipoAnimal tipo) {
-        return tipo == TipoAnimal.VACA ? "vaca" : "gallina";
-    }
-
-    private String spriteDe(TipoCultivo tipo) {
-        return tipo == TipoCultivo.MAIZ ? "maiz" : "trigo";
     }
 
     /**

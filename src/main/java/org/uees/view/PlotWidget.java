@@ -82,12 +82,12 @@ public final class PlotWidget extends StackPane {
                 // Recien sembrada se ve el brote; luego el cultivo, atenuado
                 // hasta que este listo.
                 boolean reciensembrada = cultivo.getDiasTranscurridos() == 0;
-                sprite.setImage(Sprites.imagen(reciensembrada ? "brote" : spriteDe(cultivo)));
+                sprite.setImage(Sprites.imagen(reciensembrada ? "brote" : cultivo.getSprite()));
                 sprite.setOpacity(reciensembrada ? 1 : 0.75);
                 estadoLabel.setText(cultivo.getDiasTranscurridos() + " / " + cultivo.getDiasCosecha());
             }
             case LISTA -> {
-                sprite.setImage(Sprites.imagen(spriteDe(cultivo)));
+                sprite.setImage(Sprites.imagen(cultivo.getSprite()));
                 sprite.setOpacity(1);
                 estadoLabel.setText("LISTO");
             }
@@ -100,14 +100,6 @@ public final class PlotWidget extends StackPane {
     /** Registra la accion a ejecutar cuando se pulsa la parcela, sea cual sea su estado. */
     public void setOnParcelaClicked(Runnable callback) {
         this.onClicked = callback;
-    }
-
-    /** El modelo de org.uees no tiene subclases: el sprite sale del nombre. */
-    private String spriteDe(Cultivo cultivo) {
-        if (cultivo == null || cultivo.getNombre() == null) {
-            return "brote";
-        }
-        return cultivo.getNombre().toLowerCase().startsWith("ma") ? "maiz" : "trigo";
     }
 
     private String claseDe(Estado estado) {
