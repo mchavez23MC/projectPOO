@@ -1,30 +1,39 @@
 package org.uees.config;
 
 import org.uees.model.Animal;
-import org.uees.model.Producto;
+import org.uees.model.Gallina;
+import org.uees.model.Vaca;
 
 /**
  * Tipos de animal disponibles, su precio y el producto que generan.
  *
- * <p>Existe por la misma razon que {@link TipoCultivo}: el modelo de
- * {@code org.uees} no tiene subclases de {@link Animal}, asi que el tipo
- * se deduce del nombre. Concentrarlo aqui evita repartir comparaciones
- * de texto por el controlador y la vista.</p>
+ * <p>Sigue existiendo aun con {@link Animal} como jerarquia de subclases:
+ * es el catalogo de balance del juego y una fabrica (Factory Method) que
+ * arma el menu del mercado con {@code values()} sin que la vista o el
+ * controlador conozcan las clases concretas ({@link Gallina}, {@link Vaca}).</p>
  */
 public enum TipoAnimal {
 
-    GALLINA("Gallina", 15, "Huevo", 8),
-    VACA("Vaca", 35, "Leche", 14);
+    GALLINA("Gallina", 15, 8) {
+        @Override
+        public Animal crear(int numero) {
+            return new Gallina(getNombre() + " " + numero, getPrecioProducto(), false);
+        }
+    },
+    VACA("Vaca", 35, 14) {
+        @Override
+        public Animal crear(int numero) {
+            return new Vaca(getNombre() + " " + numero, getPrecioProducto(), false);
+        }
+    };
 
     private final String nombre;
     private final int costo;
-    private final String nombreProducto;
     private final int precioProducto;
 
-    TipoAnimal(String nombre, int costo, String nombreProducto, int precioProducto) {
+    TipoAnimal(String nombre, int costo, int precioProducto) {
         this.nombre = nombre;
         this.costo = costo;
-        this.nombreProducto = nombreProducto;
         this.precioProducto = precioProducto;
     }
 
@@ -36,6 +45,10 @@ public enum TipoAnimal {
         return costo;
     }
 
+    public int getPrecioProducto() {
+        return precioProducto;
+    }
+
     /**
      * Crea un animal sin alimentar, con su producto listo para generarse.
      *
@@ -43,30 +56,5 @@ public enum TipoAnimal {
      *               animales en un mapa por nombre, asi que dos animales
      *               con el mismo nombre se sobrescribirian.
      */
-    public Animal crear(int numero) {
-        return new Animal(nombre + " " + numero, crearProducto(), false);
-    }
-
-    /** Crea una instancia nueva del producto que genera este animal. */
-    public Producto crearProducto() {
-        return new Producto(nombreProducto, precioProducto);
-    }
-
-    /**
-     * Deduce el tipo a partir del nombre del animal.
-     *
-     * @return el tipo correspondiente, o {@link #GALLINA} si no se reconoce.
-     */
-    public static TipoAnimal desde(Animal animal) {
-        if (animal == null || animal.getNombre() == null) {
-            return GALLINA;
-        }
-        String nombre = animal.getNombre().toLowerCase();
-        for (TipoAnimal tipo : values()) {
-            if (nombre.startsWith(tipo.nombre.toLowerCase())) {
-                return tipo;
-            }
-        }
-        return GALLINA;
-    }
+    public abstract Animal crear(int numero);
 }

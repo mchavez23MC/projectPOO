@@ -20,7 +20,7 @@ public class GranjaServiceImpl implements GranjaService {
                 Cultivo cosechado = parcela.cosechar();
                 // Sumamos el precio del cultivo a las monedas del jugador
                 if(cosechado != null){
-                    granja.getJugador().agregarMonedas(cosechado.getPrecio());
+                    granja.getJugador().agregarMonedas(cosechado.calcularGanancia());
                 }
             }
         }

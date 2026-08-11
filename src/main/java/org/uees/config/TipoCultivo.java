@@ -1,19 +1,31 @@
 package org.uees.config;
 
 import org.uees.model.Cultivo;
+import org.uees.model.Maiz;
+import org.uees.model.Trigo;
 
 /**
  * Tipos de cultivo disponibles y su balance de juego.
  *
- * <p>Existe porque el modelo de {@code org.uees} no tiene subclases de
- * {@link Cultivo}: un cultivo se distingue solo por su nombre. Este enum
- * concentra esos datos en un unico lugar, en vez de repartir constantes
- * y comparaciones de texto por el controlador.</p>
+ * <p>Sigue existiendo aun con {@link Cultivo} como jerarquia de subclases:
+ * es el catalogo de balance del juego y una fabrica (Factory Method) que
+ * arma el menu del mercado con {@code values()} sin que la vista o el
+ * controlador conozcan las clases concretas ({@link Trigo}, {@link Maiz}).</p>
  */
 public enum TipoCultivo {
 
-    TRIGO("Trigo", 2, 15, 5),
-    MAIZ("Maiz", 3, 25, 8);
+    TRIGO("Trigo", 2, 15, 5) {
+        @Override
+        public Cultivo crear() {
+            return new Trigo(getDiasCosecha(), 0, getGanancia());
+        }
+    },
+    MAIZ("Maiz", 3, 25, 8) {
+        @Override
+        public Cultivo crear() {
+            return new Maiz(getDiasCosecha(), 0, getGanancia());
+        }
+    };
 
     private final String nombre;
     private final int diasCosecha;
@@ -44,7 +56,5 @@ public enum TipoCultivo {
     }
 
     /** Crea un cultivo recien sembrado, con cero dias transcurridos. */
-    public Cultivo crear() {
-        return new Cultivo(nombre, diasCosecha, 0, ganancia);
-    }
+    public abstract Cultivo crear();
 }

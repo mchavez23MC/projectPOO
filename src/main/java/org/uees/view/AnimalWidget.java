@@ -66,7 +66,7 @@ public final class AnimalWidget extends VBox {
      * @param estado estado visual ya calculado por el controlador.
      */
     public void actualizar(Animal animal, Estado estado) {
-        sprite.setImage(Sprites.imagen(spriteDe(animal)));
+        sprite.setImage(Sprites.imagen(animal.getSprite()));
         nombreLabel.setText(animal.getNombre() == null ? "" : animal.getNombre());
 
         estadoLabel.getStyleClass().removeAll("st-hungry", "st-ready");
@@ -85,13 +85,5 @@ public final class AnimalWidget extends VBox {
     /** Registra la accion a ejecutar cuando se pulsa el animal, sea cual sea su estado. */
     public void setOnAnimalClicked(Runnable callback) {
         this.onClicked = callback;
-    }
-
-    /** El modelo de org.uees no tiene subclases: el sprite sale del nombre. */
-    private String spriteDe(Animal animal) {
-        if (animal == null || animal.getNombre() == null) {
-            return "gallina";
-        }
-        return animal.getNombre().toLowerCase().startsWith("vaca") ? "vaca" : "gallina";
     }
 }
