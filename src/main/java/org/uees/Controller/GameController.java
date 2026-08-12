@@ -48,6 +48,8 @@ import javafx.scene.layout.FlowPane;
  * {@link JuegoException}; este controlador las atrapa y las muestra en rojo
  * via {@link MainView#mostrarMensajeError(String)}.</p>
  */
+
+
 public final class GameController {
 
     /**
